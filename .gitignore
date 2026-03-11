@@ -45,3 +45,12 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+#custom
+
+seed_data.py
+check_db_tables.py
+001_add_reponses_table.sql
+AGENTS.md
+PROJECT_BRIEFING_OPUS.md
+app/routers/audits.py.backup

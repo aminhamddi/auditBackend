@@ -38,3 +38,17 @@ typing_extensions==4.15.0
 uvicorn==0.40.0
 watchfiles==1.1.1
 websockets==16.0
+
+# Installer dépendances NLP
+pip install spacy
+pip install textblob
+pip install scikit-learn
+pip install transformers  # Pour modèles avancés
+
+# Télécharger modèle français spaCy
+python -m spacy download fr_core_news_md
+
+# Installer NLTK data
+python -m textblob.download_corpora
+
+pip freeze > requirements.txt

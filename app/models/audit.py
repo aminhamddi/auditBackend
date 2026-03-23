@@ -1,5 +1,16 @@
 """Modèle Audit."""
-from sqlalchemy import Column, Integer, String, Date, Time, DECIMAL, DateTime, ForeignKey, JSON
+
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Date,
+    Time,
+    DECIMAL,
+    DateTime,
+    ForeignKey,
+    JSON,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -7,12 +18,14 @@ from app.database import Base
 
 class Audit(Base):
     """Modèle audit OEE."""
-    
+
     __tablename__ = "audits"
-    
+
     id = Column(Integer, primary_key=True, index=True)
-    plant = Column(String(50), nullable=False, index=True)
+    plant_id = Column(Integer, ForeignKey("plants.id"), nullable=False, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=True, index=True)
     auditeur_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    service_id = Column(Integer, ForeignKey("services.id"), nullable=True)
     date_audit = Column(Date, nullable=False, index=True)
     heure_debut = Column(Time, nullable=True)
     heure_fin = Column(Time, nullable=True)
@@ -26,10 +39,22 @@ class Audit(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     finalized_at = Column(DateTime(timezone=True), nullable=True)
-    
+
     # Relations
     auditeur = relationship("User", back_populates="audits")
     reponses = relationship("Reponse", back_populates="audit")
-    
+    service = relationship("Service", back_populates="audits")
+    plant_rel = relationship("Plant", back_populates="audits")
+    project_rel = relationship("Project", back_populates="audits")
+
+    @property
+    def plant(self):
+        return self.plant_rel
+
+    @property
+    def project(self):
+        return self.project_rel
+
     def __repr__(self):
-        return f"<Audit {self.id} - {self.plant} - {self.date_audit}>"
+        plant_name = self.plant_rel.nom if self.plant_rel else "Unknown"
+        return f"<Audit {self.id} - {plant_name} - {self.date_audit}>"

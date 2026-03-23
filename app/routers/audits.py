@@ -13,6 +13,8 @@ from app.models.reponse import Reponse
 from app.models.question import Question
 from app.models.gravite import Gravite
 from app.models.category import Category
+from app.models.plant import Plant
+from app.models.service import Service
 from app.schemas.audit import AuditCreate, AuditUpdate, AuditResponse
 from app.utils.auth import get_current_active_user
 from app.websocket import manager
@@ -29,8 +31,10 @@ def create_audit(
 ):
     """Créer un nouvel audit."""
     db_audit = Audit(
-        plant=audit_data.plant,
+        plant_id=audit_data.plant_id,
+        project_id=audit_data.project_id,
         auditeur_id=current_user.id,
+        service_id=audit_data.service_id,
         date_audit=audit_data.date_audit,
         heure_debut=audit_data.heure_debut,
         heure_fin=audit_data.heure_fin,
@@ -55,11 +59,14 @@ def get_audits(
     current_user: User = Depends(get_current_active_user),
 ):
     """Récupérer liste des audits avec filtres."""
-    query = db.query(Audit)
+    query = db.query(Audit).options(
+        joinedload(Audit.plant_rel),
+        joinedload(Audit.project_rel),
+    )
 
     # Filtres
     if plant:
-        query = query.filter(Audit.plant == plant)
+        query = query.join(Plant, Audit.plant_id == Plant.id).filter(Plant.nom == plant)
     if statut:
         query = query.filter(Audit.statut == statut)
 
@@ -76,7 +83,15 @@ def get_audit(
     current_user: User = Depends(get_current_active_user),
 ):
     """Récupérer un audit par ID."""
-    audit = db.query(Audit).filter(Audit.id == audit_id).first()
+    audit = (
+        db.query(Audit)
+        .options(
+            joinedload(Audit.plant_rel),
+            joinedload(Audit.project_rel),
+        )
+        .filter(Audit.id == audit_id)
+        .first()
+    )
 
     if not audit:
         raise HTTPException(
@@ -187,7 +202,7 @@ async def finalize_audit(
     scores = _calculate_scores(reponses)
 
     # Mettre à jour l'audit
-    audit.statut = "finalise"
+    audit.statut = "finalized"
     audit.finalized_at = datetime.utcnow()
     audit.score_global = scores["score_global"]
     audit.score_par_categorie = scores["score_par_categorie"]
@@ -214,19 +229,20 @@ async def finalize_audit(
     db.refresh(audit)
 
     # WebSocket broadcast temps réel
+    plant_name = audit.plant_rel.nom if audit.plant_rel else "Unknown"
     await manager.broadcast_to_plant(
         {
             "type": "AUDIT_FINALIZED",
             "data": {
                 "audit_id": audit.id,
                 "score": float(audit.score_global),
-                "plant": audit.plant,
+                "plant": plant_name,
                 "auditeur": current_user.nom,
                 "nb_actions": nb_actions_generees,
                 "date": audit.date_audit.isoformat() if audit.date_audit else None,
             },
         },
-        audit.plant,
+        plant_name,
     )
 
     return audit
@@ -275,13 +291,13 @@ def _calculate_scores(reponses):
         par_categorie[cat_nom]["score"] += score
         par_categorie[cat_nom]["max"] += max_score
 
-        # Par service (une question peut avoir plusieurs responsables)
-        responsables = question.responsables or []
-        for service in responsables:
-            if service not in par_service:
-                par_service[service] = {"score": 0, "max": 0}
-            par_service[service]["score"] += score
-            par_service[service]["max"] += max_score
+        # Par service (une question peut avoir plusieurs services)
+        for service in question.services:
+            service_name = service.nom
+            if service_name not in par_service:
+                par_service[service_name] = {"score": 0, "max": 0}
+            par_service[service_name]["score"] += score
+            par_service[service_name]["max"] += max_score
 
     # Calculer les ratios (0-1)
     score_global = (
@@ -360,10 +376,11 @@ def _generate_nlp_actions(audit_id: int, db: Session) -> int:
                 continue
 
             # Contexte pour génération d'actions
+            service_name = audit.service.nom if audit.service else "production"
             context = {
-                "machine": "équipement",  # TODO: extraire des keywords NLP
-                "service": audit.service if hasattr(audit, "service") else "production",
-                "zone": audit.plant,
+                "machine": "équipement",
+                "service": service_name,
+                "zone": plant_name,
                 "probleme": nlp_result.get("text_clean", "")[:100],
             }
 

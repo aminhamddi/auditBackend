@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from app.routers import upload
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.routers import auth, audits, questions, reponses, admin
+from app.routers import auth, audits, questions, reponses, admin, services
 from app.routers import websocket_router
 from app.routers import dashboard
 
@@ -48,6 +48,7 @@ if NLP_AVAILABLE:
 app.include_router(websocket_router.router)
 app.include_router(dashboard.router)
 app.include_router(admin.router)
+app.include_router(services.router)
 
 
 @app.get("/")

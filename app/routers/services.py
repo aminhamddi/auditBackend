@@ -1,14 +1,32 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from typing import List
 
 from app.database import get_db
 from app.models.service import Service
-from app.schemas.service import ServiceCreate, ServiceUpdate, ServiceResponse
+from app.schemas.service import (
+    ServiceCreate,
+    ServiceUpdate,
+    ServiceResponse,
+    ServiceWithQuestions,
+)
 from app.utils.auth import get_current_active_user
 from app.models.user import User
 
 router = APIRouter(prefix="/api/services", tags=["Services"])
+
+
+@router.get("/with-questions", response_model=List[ServiceWithQuestions])
+def read_services_with_questions(db: Session = Depends(get_db)):
+    """Récupérer les services avec leurs questions associées."""
+    services = (
+        db.query(Service)
+        .options(joinedload(Service.questions))
+        .filter(Service.actif == True)
+        .order_by(Service.ordre_affichage.asc().nulls_last(), Service.nom.asc())
+        .all()
+    )
+    return services
 
 
 @router.get("", response_model=List[ServiceResponse])

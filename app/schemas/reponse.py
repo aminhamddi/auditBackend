@@ -1,4 +1,5 @@
 """Schémas Pydantic pour Reponse."""
+
 from pydantic import BaseModel, field_validator, model_validator
 from typing import Optional, List
 from datetime import datetime
@@ -6,6 +7,7 @@ from datetime import datetime
 
 class ReponseCreate(BaseModel):
     """Schéma création réponse."""
+
     audit_id: int
     question_id: int
     note: Optional[int] = None
@@ -15,26 +17,27 @@ class ReponseCreate(BaseModel):
     designation: Optional[str] = None
     commentaire: Optional[str] = None
     photos: Optional[List[str]] = []
-    
-    @model_validator(mode='after')
+
+    @model_validator(mode="after")
     def validate_note_or_na(self):
         """Valider que note OU is_na est fourni (pas les deux)."""
         note = self.note
         is_na = self.is_na
-        
+
         # Si NA, note doit être null
         if is_na and note is not None:
-            raise ValueError('Note must be null when is_na is True')
-        
+            raise ValueError("Note must be null when is_na is True")
+
         # Si pas NA, note doit être fournie
         if not is_na and note is None:
-            raise ValueError('Note is required when is_na is False')
-        
+            raise ValueError("Note is required when is_na is False")
+
         return self
 
 
 class ReponseUpdate(BaseModel):
     """Schéma update réponse."""
+
     note: Optional[int] = None
     is_na: Optional[bool] = None
     raison_na: Optional[str] = None
@@ -46,6 +49,7 @@ class ReponseUpdate(BaseModel):
 
 class ReponseResponse(BaseModel):
     """Schéma réponse."""
+
     id: int
     audit_id: int
     question_id: int
@@ -55,10 +59,13 @@ class ReponseResponse(BaseModel):
     deviation: bool
     designation: Optional[str]
     commentaire: Optional[str]
-    photos: List[str]
+    photos: Optional[List[str]] = []
     created_at: datetime
-    
+
+    @field_validator("photos", mode="before")
+    @classmethod
+    def ensure_photos_list(cls, v):
+        return v if v is not None else []
+
     class Config:
         from_attributes = True
-
-

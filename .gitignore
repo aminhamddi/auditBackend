@@ -61,3 +61,5 @@ seed_from_excel.py
 server.log
 amine.md
 create_database.py
+docs/
+uploads/

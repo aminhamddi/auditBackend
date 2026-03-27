@@ -1,25 +1,50 @@
 """Configuration de l'application."""
-from pydantic_settings import BaseSettings
+
+import sys
+from pydantic import Field, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Optional
 
 
 class Settings(BaseSettings):
     """Configuration de l'application."""
-    
-    # Database
-    DATABASE_URL: str
-    
+
+    # Database - Required
+    DATABASE_URL: str = Field(alias="DATABASE_URL")
+    DB_HOST: str = Field(default="localhost", alias="DB_HOST")
+    DB_PORT: int = Field(default=5432, alias="DB_PORT")
+    DB_NAME: str = Field(alias="DB_NAME")
+    DB_USER: str = Field(alias="DB_USER")
+    DB_PASSWORD: str = Field(alias="DB_PASSWORD")
+
     # JWT
-    SECRET_KEY: str
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
-    
+    SECRET_KEY: str = Field(alias="SECRET_KEY")
+    ALGORITHM: str = Field(default="HS256", alias="ALGORITHM")
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(
+        default=480, alias="ACCESS_TOKEN_EXPIRE_MINUTES"
+    )
+
     # App
-    APP_NAME: str = "OEE Audit API"
-    DEBUG: bool = True
-    
-    class Config:
-        env_file = ".env"
+    APP_NAME: str = Field(default="OEE Audit API", alias="APP_NAME")
+    DEBUG: bool = Field(default=False, alias="DEBUG")
+    ENVIRONMENT: str = Field(default="development", alias="ENVIRONMENT")
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    @property
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT == "production"
 
 
-settings = Settings()
+# Create singleton
+try:
+    settings = Settings()
+except ValidationError as e:
+    print("=" * 60)
+    print("CONFIGURATION ERROR - Missing or invalid required environment variables")
+    print("=" * 60)
+    for error in e.errors():
+        print(f"  - {error['loc'][0]}: {error['msg']}")
+    sys.exit(1)

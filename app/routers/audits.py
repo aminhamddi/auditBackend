@@ -377,6 +377,7 @@ def _generate_nlp_actions(audit_id: int, db: Session) -> int:
 
             # Contexte pour génération d'actions
             service_name = audit.service.nom if audit.service else "production"
+            plant_name = audit.plant_rel.nom if audit.plant_rel else "usine"
             context = {
                 "machine": "équipement",
                 "service": service_name,

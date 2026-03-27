@@ -7,7 +7,7 @@ Endpoints disponibles :
 - GET /api/nlp/stats : Statistiques NLP globales
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status, Body, Query 
+from fastapi import APIRouter, Depends, HTTPException, status, Body, Query
 from sqlalchemy.orm import Session
 from typing import List, Dict, Optional
 from pydantic import BaseModel
@@ -27,13 +27,16 @@ router = APIRouter(prefix="/api/nlp", tags=["NLP"])
 
 # ===== SCHEMAS PYDANTIC =====
 
+
 class CommentAnalysisRequest(BaseModel):
     """Requête d'analyse d'un commentaire."""
+
     text: str
 
 
 class CommentAnalysisResponse(BaseModel):
     """Réponse analyse commentaire."""
+
     text_original: str
     text_clean: str
     keywords: List[str]
@@ -45,6 +48,7 @@ class CommentAnalysisResponse(BaseModel):
 
 class ActionGenerationResponse(BaseModel):
     """Réponse génération d'actions."""
+
     message: str
     audit_id: int
     commentaires_analysed: int
@@ -54,6 +58,7 @@ class ActionGenerationResponse(BaseModel):
 
 class ActionResponse(BaseModel):
     """Réponse action corrective."""
+
     id: int
     audit_id: int
     titre: str
@@ -71,6 +76,7 @@ class ActionResponse(BaseModel):
 
 
 # ===== ENDPOINTS =====
+
 
 @router.post("/analyze-comment", response_model=CommentAnalysisResponse)
 def analyze_comment(
@@ -251,6 +257,51 @@ def generate_actions_for_audit(
     )
 
 
+@router.get("/actions/all")
+def get_all_actions(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Toutes les actions (NLP + manuelles), paginées."""
+    actions = (
+        db.query(ActionCorrective)
+        .order_by(ActionCorrective.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+    result = []
+    for action in actions:
+        result.append(
+            {
+                "id": action.id,
+                "audit_id": action.audit_id,
+                "titre": action.titre,
+                "description": action.description,
+                "type": action.type,
+                "priorite": action.priorite,
+                "responsable": action.responsable,
+                "designation": action.designation,
+                "statut": action.statut,
+                "source": action.source,
+                "ai_confidence": float(action.ai_confidence)
+                if action.ai_confidence
+                else None,
+                "date_echeance": action.date_echeance.isoformat()
+                if action.date_echeance
+                else None,
+                "created_at": action.created_at.isoformat()
+                if action.created_at
+                else None,
+            }
+        )
+
+    return result
+
+
 @router.get("/actions/{audit_id}", response_model=List[ActionResponse])
 def get_generated_actions(
     audit_id: int,
@@ -363,9 +414,7 @@ def get_nlp_stats(
     """
     # Total actions NLP
     total_actions = (
-        db.query(ActionCorrective)
-        .filter(ActionCorrective.source == "ai_nlp")
-        .count()
+        db.query(ActionCorrective).filter(ActionCorrective.source == "ai_nlp").count()
     )
 
     # Par type
@@ -546,40 +595,3 @@ def accept_action(
         "action_id": action_id,
         "statut": action.statut,
     }
-
-@router.get("/actions/all")
-def get_all_actions(
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
-):
-    # Toutes les actions (NLP + manuelles)
-    actions = (
-        db.query(ActionCorrective)
-        .order_by(ActionCorrective.created_at.desc())
-        .offset(skip)
-        .limit(limit)
-        .all()
-    )
-    
-    # Formater résultats
-    result = []
-    for action in actions:
-        result.append({
-            "id": action.id,
-            "audit_id": action.audit_id,
-            "titre": action.titre,
-            "description": action.description,
-            "type": action.type,
-            "priorite": action.priorite,
-            "responsable": action.responsable,
-            "designation": action.designation,
-            "statut": action.statut,
-            "source": action.source,
-            "ai_confidence": float(action.ai_confidence) if action.ai_confidence else None,
-            "date_echeance": action.date_echeance.isoformat() if action.date_echeance else None,
-            "created_at": action.created_at.isoformat() if action.created_at else None,
-        })
-    
-    return result

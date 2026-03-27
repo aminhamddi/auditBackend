@@ -9,23 +9,25 @@ NOUVEAUX ENDPOINTS :
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import func, extract, and_
-from datetime import datetime
-from typing import Optional, List, Dict
+from sqlalchemy import func
+from datetime import datetime, date
+from cachetools import TTLCache
 
 from app.database import get_db
 from app.models.audit import Audit
 from app.models.user import User
 from app.models.reponse import Reponse
-from app.models.question import Question
+from app.models.question import Question, question_services
 from app.models.category import Category
 from app.models.service import Service
 from app.models.gravite import Gravite
-from app.models.action_corrective import ActionCorrective
 from app.models.plant import Plant
 from app.models.project import Project
 from app.utils.auth import get_current_active_user
 from sqlalchemy import distinct
+
+# Cache dashboard data for 60 seconds
+_dashboard_cache = TTLCache(maxsize=32, ttl=60)
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
@@ -43,9 +45,6 @@ def get_dashboard_stats(
     plants_query = db.query(distinct(Plant.nom)).order_by(Plant.nom).all()
     plants = [p[0] for p in plants_query] if plants_query else []
 
-    print("plants debug")
-    print(plants)
-
     if not plants:
         plants = ["Sousse", "Monastir", "Sfax"]
 
@@ -54,12 +53,28 @@ def get_dashboard_stats(
     current_month = datetime.now().month
     current_year = datetime.now().year
 
-    for plant in plants:
-        print("plant in boucle : ")
-        print(plant)
+    # Calculate date ranges for index-friendly queries
+    start_date = date(current_year, current_month, 1)
+    if current_month == 12:
+        end_date = date(current_year + 1, 1, 1)
+    else:
+        end_date = date(current_year, current_month + 1, 1)
 
-        # Get plant ID from plant name
-        plant_obj = db.query(Plant).filter(Plant.nom == plant).first()
+    prev_month = current_month - 1 if current_month > 1 else 12
+    prev_year = current_year if current_month > 1 else current_year - 1
+    prev_start_date = date(prev_year, prev_month, 1)
+    if prev_month == 12:
+        prev_end_date = date(prev_year + 1, 1, 1)
+    else:
+        prev_end_date = date(prev_year, prev_month + 1, 1)
+
+    # Pre-load all plants once
+    plants_dict = {
+        p.nom: p for p in db.query(Plant).filter(Plant.nom.in_(plants)).all()
+    }
+
+    for plant in plants:
+        plant_obj = plants_dict.get(plant)
         if not plant_obj:
             continue
         plant_id = plant_obj.id
@@ -70,13 +85,11 @@ def get_dashboard_stats(
             .filter(
                 Audit.plant_id == plant_id,
                 Audit.statut == "finalized",
-                extract("month", Audit.date_audit) == current_month,
-                extract("year", Audit.date_audit) == current_year,
+                Audit.date_audit >= start_date,
+                Audit.date_audit < end_date,
             )
             .scalar()
         )
-        print("score_current")
-        score_current
 
         # Nombre audits mois en cours
         audits_count = (
@@ -84,32 +97,24 @@ def get_dashboard_stats(
             .filter(
                 Audit.plant_id == plant_id,
                 Audit.statut == "finalized",
-                extract("month", Audit.date_audit) == current_month,
-                extract("year", Audit.date_audit) == current_year,
+                Audit.date_audit >= start_date,
+                Audit.date_audit < end_date,
             )
             .scalar()
             or 0
         )
-        print("audits counts : ")
-        print(audits_count)
 
         # Score mois précédent
-        prev_month = current_month - 1 if current_month > 1 else 12
-        prev_year = current_year if current_month > 1 else current_year - 1
-
         score_previous = (
             db.query(func.avg(Audit.score_global))
             .filter(
                 Audit.plant_id == plant_id,
                 Audit.statut == "finalized",
-                extract("month", Audit.date_audit) == prev_month,
-                extract("year", Audit.date_audit) == prev_year,
+                Audit.date_audit >= prev_start_date,
+                Audit.date_audit < prev_end_date,
             )
             .scalar()
         )
-
-        print("score previous : ")
-        print(score_previous)
 
         # Calcul trend
         score_percent = round(float(score_current) * 100, 1) if score_current else 0
@@ -135,9 +140,6 @@ def get_dashboard_stats(
 
     plants_stats.sort(key=lambda x: x["name"])
 
-    print("plant score")
-    print(plants_stats)
-
     return {
         "plants": plants_stats,
         "total_audits_month": sum(p["audits_count"] for p in plants_stats),
@@ -161,6 +163,11 @@ def get_charts_data(
     plants_query = db.query(distinct(Plant.nom)).order_by(Plant.nom).all()
     plants = [p[0] for p in plants_query] if plants_query else []
 
+    # Pre-load all plants once
+    plants_dict = {
+        p.nom: p for p in db.query(Plant).filter(Plant.nom.in_(plants)).all()
+    }
+
     charts_data = []
 
     for i in range(months):
@@ -175,9 +182,16 @@ def get_charts_data(
         month_str = f"{year}-{month:02d}"
         month_data = {"date": month_str}
 
+        # Calculate date range for this month
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+
         for plant_name in plants:
-            # Resolve plant name to ID
-            plant_obj = db.query(Plant).filter(Plant.nom == plant_name).first()
+            # Resolve plant name to ID using pre-loaded dict
+            plant_obj = plants_dict.get(plant_name)
             if not plant_obj:
                 month_data[plant_name] = 0
                 continue
@@ -187,8 +201,8 @@ def get_charts_data(
                 .filter(
                     Audit.plant_id == plant_obj.id,
                     Audit.statut == "finalized",
-                    extract("month", Audit.date_audit) == month,
-                    extract("year", Audit.date_audit) == year,
+                    Audit.date_audit >= start_date,
+                    Audit.date_audit < end_date,
                 )
                 .scalar()
             )
@@ -283,85 +297,37 @@ def _calculate_category_score(db: Session, plant: str, category_id: int) -> floa
     2. Récupérer toutes les réponses pour ces questions (audits finalisés du plant)
     3. Calculer score moyen (en excluant les NA)
     """
+    now = datetime.now()
+    start_date = date(now.year, now.month, 1)
+    if now.month == 12:
+        end_date = date(now.year + 1, 1, 1)
+    else:
+        end_date = date(now.year, now.month + 1, 1)
 
-    # Questions de cette catégorie
-    questions = db.query(Question.id).filter(Question.categorie_id == category_id).all()
-    question_ids = [q[0] for q in questions]
-
-    if not question_ids:
-        return 0.0
-
-    # Audits finalisés de ce plant (mois en cours)
-    current_month = datetime.now().month
-    current_year = datetime.now().year
-
-    # Get plant ID from plant name
-
-    plant_obj = db.query(Plant).filter(Plant.nom == plant).first()
-
-    if not plant_obj:
-        return 0.0
-
-    plant_id = plant_obj.id
-
-    audits = (
-        db.query(Audit.id)
-        .filter(
-            Audit.plant_id == plant_id,
-            Audit.statut == "finalized",
-            extract("month", Audit.date_audit) == current_month,
-            extract("year", Audit.date_audit) == current_year,
+    result = (
+        db.query(
+            func.sum(Reponse.note * Gravite.poids).label("total_score"),
+            func.sum(Gravite.poids * 5).label("max_possible"),
         )
-        .all()
-    )
-    audit_ids = [a[0] for a in audits]
-
-    if not audit_ids:
-        return 0.0
-
-    # Réponses pour ces questions et audits (exclure NA)
-    reponses = (
-        db.query(Reponse)
+        .join(Audit, Reponse.audit_id == Audit.id)
+        .join(Question, Reponse.question_id == Question.id)
+        .join(Gravite, Question.gravite_id == Gravite.id)
+        .join(Plant, Audit.plant_id == Plant.id)
         .filter(
-            Reponse.audit_id.in_(audit_ids),
-            Reponse.question_id.in_(question_ids),
-            Reponse.is_na == False,  # Exclure NA
+            Plant.nom == plant,
+            Question.categorie_id == category_id,
+            Audit.statut == "finalized",
+            Audit.date_audit >= start_date,
+            Audit.date_audit < end_date,
+            Reponse.is_na.is_(False),
             Reponse.note.isnot(None),
         )
-        .all()
+        .one()
     )
 
-    if not reponses:
+    if result.total_score is None or result.max_possible == 0:
         return 0.0
-
-    # Calculer score moyen
-    # Note sur 5 → convertir en pourcentage
-    total_score = 0
-    total_questions = 0
-
-    for reponse in reponses:
-        # Récupérer gravité de la question
-        question = db.query(Question).filter(Question.id == reponse.question_id).first()
-        if not question:
-            continue
-
-        gravite = db.query(Gravite).filter(Gravite.id == question.gravite_id).first()
-        if not gravite:
-            continue
-
-        # Score : (note / 5) * 100 * poids_gravité
-        note_percent = (reponse.note / 5.0) * 100
-        score_pondere = note_percent * gravite.poids
-
-        total_score += score_pondere
-        total_questions += gravite.poids
-
-    if total_questions == 0:
-        return 0.0
-
-    score_final = total_score / total_questions
-
-    return round(score_final, 1)
+    return round(float(result.total_score) / float(result.max_possible) * 100, 1)
 
 
 def _calculate_service_score(db: Session, plant: str, service_id: int) -> float:
@@ -380,89 +346,38 @@ def _calculate_service_score(db: Session, plant: str, service_id: int) -> float:
     2. Récupérer toutes les réponses pour ces questions (audits finalisés du plant)
     3. Calculer score moyen (en excluant les NA)
     """
+    now = datetime.now()
+    start_date = date(now.year, now.month, 1)
+    if now.month == 12:
+        end_date = date(now.year + 1, 1, 1)
+    else:
+        end_date = date(now.year, now.month + 1, 1)
 
-    # Questions de ce service (via la relation many-to-many)
-    questions = (
-        db.query(Question.id)
-        .filter(Question.services.any(Service.id == service_id))
-        .all()
-    )
-    question_ids = [q[0] for q in questions]
-
-    if not question_ids:
-        return 0.0
-
-    # Audits finalisés de ce plant (mois en cours)
-    current_month = datetime.now().month
-    current_year = datetime.now().year
-
-    # Get plant ID from plant name
-
-    plant_obj = db.query(Plant).filter(Plant.nom == plant).first()
-
-    if not plant_obj:
-        return 0.0
-
-    plant_id = plant_obj.id
-
-    audits = (
-        db.query(Audit.id)
-        .filter(
-            Audit.plant_id == plant_id,
-            Audit.statut == "finalized",
-            extract("month", Audit.date_audit) == current_month,
-            extract("year", Audit.date_audit) == current_year,
+    result = (
+        db.query(
+            func.sum(Reponse.note * Gravite.poids).label("total_score"),
+            func.sum(Gravite.poids * 5).label("max_possible"),
         )
-        .all()
-    )
-    audit_ids = [a[0] for a in audits]
-
-    if not audit_ids:
-        return 0.0
-
-    # Réponses pour ces questions et audits (exclure NA)
-    reponses = (
-        db.query(Reponse)
+        .join(Audit, Reponse.audit_id == Audit.id)
+        .join(Question, Reponse.question_id == Question.id)
+        .join(Gravite, Question.gravite_id == Gravite.id)
+        .join(Plant, Audit.plant_id == Plant.id)
+        .join(question_services, Question.id == question_services.c.question_id)
         .filter(
-            Reponse.audit_id.in_(audit_ids),
-            Reponse.question_id.in_(question_ids),
-            Reponse.is_na == False,  # Exclure NA
+            Plant.nom == plant,
+            question_services.c.service_id == service_id,
+            Audit.statut == "finalized",
+            Audit.date_audit >= start_date,
+            Audit.date_audit < end_date,
+            Reponse.is_na.is_(False),
             Reponse.note.isnot(None),
         )
-        .all()
+        .one()
     )
 
-    if not reponses:
+    if result.total_score is None or result.max_possible == 0:
         return 0.0
-
-    # Calculer score moyen
-    # Note sur 5 → convertir en pourcentage
-    total_score = 0
-    total_questions = 0
-
-    for reponse in reponses:
-        # Récupérer gravité de la question
-        question = db.query(Question).filter(Question.id == reponse.question_id).first()
-        if not question:
-            continue
-
-        gravite = db.query(Gravite).filter(Gravite.id == question.gravite_id).first()
-        if not gravite:
-            continue
-
-        # Score : (note / 5) * 100 * poids_gravité
-        note_percent = (reponse.note / 5.0) * 100
-        score_pondere = note_percent * gravite.poids
-
-        total_score += score_pondere
-        total_questions += gravite.poids
-
-    if total_questions == 0:
-        return 0.0
-
-    score_final = total_score / total_questions
-
-    return round(score_final, 1)
+    return round(float(result.total_score) / float(result.max_possible) * 100, 1)
 
 
 @router.get("/heatmap")
@@ -495,8 +410,6 @@ def get_heatmap_data(
 
     # Récupérer catégories (top 5 pour lisibilité heatmap)
     categories = db.query(Category).order_by(Category.ordre_affichage).limit(8).all()
-    print(f"DEBUG: Plants = {plants}")
-    print(f"DEBUG: Categories = {[c.nom for c in categories]}")
     result = []
 
     for plant in plants:
@@ -544,7 +457,7 @@ def get_plant_category_scores(
 
 
 @router.get("/heatmapServices")
-def get_heatmap_data(
+def get_heatmap_services_data(
     db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)
 ):
     """Matrice RÉELLE plant × Service pour Heatmap.
@@ -573,8 +486,6 @@ def get_heatmap_data(
 
     # Récupérer catégories (top 5 pour lisibilité heatmap)
     services = db.query(Service).order_by(Service.ordre_affichage).limit(8).all()
-    print(f"DEBUG: Plants = {plants}")
-    print(f"DEBUG: Services = {[c.nom for c in services]}")
     result = []
 
     for plant in plants:
@@ -632,14 +543,16 @@ def get_site_ranking(
             ...
         ]
     """
-    plants = (
-        db.query(Plant)
-        .filter(Plant.actif == True)
-        .order_by(Plant.ordre_affichage)
-        .all()
-    )
+    plants = db.query(Plant).filter(Plant.actif).order_by(Plant.ordre_affichage).all()
     current_month = datetime.now().month
     current_year = datetime.now().year
+
+    # Calculate date ranges for index-friendly queries
+    start_date = date(current_year, current_month, 1)
+    if current_month == 12:
+        end_date = date(current_year + 1, 1, 1)
+    else:
+        end_date = date(current_year, current_month + 1, 1)
 
     rankings = []
     for plant in plants:
@@ -648,8 +561,8 @@ def get_site_ranking(
             .filter(
                 Audit.plant_id == plant.id,
                 Audit.statut == "finalized",
-                extract("month", Audit.date_audit) == current_month,
-                extract("year", Audit.date_audit) == current_year,
+                Audit.date_audit >= start_date,
+                Audit.date_audit < end_date,
             )
             .scalar()
         )
@@ -688,13 +601,17 @@ def get_project_ranking(
         ]
     """
     projects = (
-        db.query(Project)
-        .filter(Project.actif == True)
-        .order_by(Project.ordre_affichage)
-        .all()
+        db.query(Project).filter(Project.actif).order_by(Project.ordre_affichage).all()
     )
     current_month = datetime.now().month
     current_year = datetime.now().year
+
+    # Calculate date ranges for index-friendly queries
+    start_date = date(current_year, current_month, 1)
+    if current_month == 12:
+        end_date = date(current_year + 1, 1, 1)
+    else:
+        end_date = date(current_year, current_month + 1, 1)
 
     rankings = []
     for project in projects:
@@ -703,8 +620,8 @@ def get_project_ranking(
             .filter(
                 Audit.project_id == project.id,
                 Audit.statut == "finalized",
-                extract("month", Audit.date_audit) == current_month,
-                extract("year", Audit.date_audit) == current_year,
+                Audit.date_audit >= start_date,
+                Audit.date_audit < end_date,
             )
             .scalar()
         )
@@ -743,15 +660,8 @@ def get_service_matrix(
             ...
         ]
     """
-    plants = (
-        db.query(Plant)
-        .filter(Plant.actif == True)
-        .order_by(Plant.ordre_affichage)
-        .all()
-    )
+    plants = db.query(Plant).filter(Plant.actif).order_by(Plant.ordre_affichage).all()
     services = db.query(Service).order_by(Service.ordre_affichage).all()
-    current_month = datetime.now().month
-    current_year = datetime.now().year
 
     rows = []
     plant_totals = {p.nom: {"score": 0, "count": 0} for p in plants}
@@ -788,4 +698,142 @@ def get_service_matrix(
         "services": rows,
         "total_row": total_row,
         "plant_names": [p.nom for p in plants],
+    }
+
+
+@router.get("/actions/stats")
+def get_actions_stats(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Statistiques globales des actions correctives."""
+    from app.models.action_corrective import ActionCorrective
+
+    total = db.query(ActionCorrective).count()
+    total_nlp = (
+        db.query(ActionCorrective).filter(ActionCorrective.source == "ai_nlp").count()
+    )
+
+    # Par statut - single query with GROUP BY
+    par_statut_rows = (
+        db.query(ActionCorrective.statut, func.count().label("cnt"))
+        .group_by(ActionCorrective.statut)
+        .all()
+    )
+    par_statut = {row.statut: row.cnt for row in par_statut_rows}
+    # Ensure all expected statuses are present
+    for statut in ["ouverte", "en_cours", "fermee", "rejetee"]:
+        par_statut.setdefault(statut, 0)
+
+    # Par type - single query with GROUP BY
+    par_type_rows = (
+        db.query(ActionCorrective.type, func.count().label("cnt"))
+        .group_by(ActionCorrective.type)
+        .all()
+    )
+    par_type = {row.type: row.cnt for row in par_type_rows}
+    # Ensure all expected types are present
+    for type_name in [
+        "Maintenance",
+        "Qualité",
+        "Sécurité",
+        "Formation",
+        "Organisation",
+    ]:
+        par_type.setdefault(type_name, 0)
+
+    # Par priorité - single query with GROUP BY
+    par_priorite_rows = (
+        db.query(ActionCorrective.priorite, func.count().label("cnt"))
+        .group_by(ActionCorrective.priorite)
+        .all()
+    )
+    par_priorite = {row.priorite: row.cnt for row in par_priorite_rows}
+    # Ensure all expected priorities are present
+    for prio in ["Critique", "Haute", "Moyenne", "Basse"]:
+        par_priorite.setdefault(prio, 0)
+
+    return {
+        "total": total,
+        "total_nlp": total_nlp,
+        "par_statut": par_statut,
+        "par_type": par_type,
+        "par_priorite": par_priorite,
+    }
+
+
+@router.get("/deviations/by-service")
+def get_deviations_by_service(
+    plant: str = Query(None),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Nombre de déviations par service (AA, DMI, DMA).
+
+    Args:
+        plant: Nom du plant (optionnel, sinon tous les plants)
+
+    Returns:
+        {
+            "services": [{"service": "Production", "total": 2, "AA": 0, "DMI": 1, "DMA": 1}, ...],
+            "total": 12,
+            "plant": "Sousse"
+        }
+    """
+    from app.models.reponse import Reponse
+    from app.models.audit import Audit
+    from app.models.plant import Plant
+    from app.models.service import Service
+    from app.models.question import Question
+
+    services = db.query(Service).order_by(Service.ordre_affichage).all()
+
+    result = []
+    for service in services:
+        # Use SQL aggregation instead of loading all rows
+        query = (
+            db.query(
+                Reponse.designation,
+                func.count().label("cnt"),
+            )
+            .join(Audit, Reponse.audit_id == Audit.id)
+            .join(Question, Reponse.question_id == Question.id)
+            .join(question_services, Question.id == question_services.c.question_id)
+            .filter(
+                Reponse.deviation,
+                Audit.statut == "finalized",
+                question_services.c.service_id == service.id,
+            )
+        )
+
+        if plant:
+            query = query.join(Plant, Audit.plant_id == Plant.id).filter(
+                Plant.nom == plant
+            )
+
+        rows = query.group_by(Reponse.designation).all()
+
+        par_designation = {"AA": 0, "DMI": 0, "DMA": 0}
+        count = 0
+        for row in rows:
+            if row.designation in par_designation:
+                par_designation[row.designation] = row.cnt
+                count += row.cnt
+
+        result.append(
+            {
+                "service": service.nom,
+                "total": count,
+                "AA": par_designation["AA"],
+                "DMI": par_designation["DMI"],
+                "DMA": par_designation["DMA"],
+            }
+        )
+
+    total_all = sum(r["total"] for r in result)
+
+    return {
+        "services": result,
+        "total": total_all,
+        "plant": plant or "Tous",
     }

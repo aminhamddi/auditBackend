@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     JSON,
+    Index,
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -39,6 +40,12 @@ class Audit(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     finalized_at = Column(DateTime(timezone=True), nullable=True)
+
+    # Composite indexes for common dashboard query patterns
+    __table_args__ = (
+        Index("ix_audits_plant_statut_date", "plant_id", "statut", "date_audit"),
+        Index("ix_audits_project_statut_date", "project_id", "statut", "date_audit"),
+    )
 
     # Relations
     auditeur = relationship("User", back_populates="audits")

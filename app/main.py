@@ -18,6 +18,14 @@ except ImportError:
     NLP_AVAILABLE = False
     print("Router NLP non disponible")
 
+try:
+    from app.routers import yolo
+
+    YOLO_AVAILABLE = True
+except ImportError:
+    YOLO_AVAILABLE = False
+    print("Router YOLO non disponible")
+
 app = FastAPI(
     title=settings.APP_NAME,
     description="API Backend pour Digitalisation Audit OEE",
@@ -44,6 +52,10 @@ app.include_router(upload.router)
 if NLP_AVAILABLE:
     app.include_router(nlp_actions.router)
     print("Router NLP chargé")
+
+if YOLO_AVAILABLE:
+    app.include_router(yolo.router)
+    print("Router YOLO chargé")
 
 app.include_router(websocket_router.router)
 app.include_router(dashboard.router)

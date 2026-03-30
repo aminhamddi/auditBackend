@@ -21,9 +21,21 @@ from app.utils.auth import get_current_active_user, get_password_hash
 
 router = APIRouter(prefix="/api", tags=["Admin"])
 
+ADMIN_MANAGER_ROLES = ("admin", "manager")
+
+
+def require_admin_or_manager(current_user: User = Depends(get_current_active_user)):
+    """Vérifier que l'utilisateur est admin ou manager."""
+    if current_user.role not in ADMIN_MANAGER_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin ou Manager access required",
+        )
+    return current_user
+
 
 def require_admin(current_user: User = Depends(get_current_active_user)):
-    """Vérifier que l'utilisateur est admin."""
+    """Vérifier que l'utilisateur est admin uniquement (gestion utilisateurs)."""
     if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
@@ -31,12 +43,17 @@ def require_admin(current_user: User = Depends(get_current_active_user)):
     return current_user
 
 
+print(">>> Admin router loaded: require_admin_or_manager on non-user endpoints <<<")
+
+
 # ===== PLANTS =====
 
 
 @router.get("/plants", response_model=List[PlantResponse])
-def get_plants(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """Liste tous les plants (admin only)."""
+def get_plants(
+    db: Session = Depends(get_db), user: User = Depends(require_admin_or_manager)
+):
+    """Liste tous les plants."""
     return db.query(Plant).order_by(Plant.ordre_affichage).all()
 
 
@@ -44,9 +61,9 @@ def get_plants(db: Session = Depends(get_db), admin: User = Depends(require_admi
 def create_plant(
     plant: PlantCreate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Créer un plant (admin only)."""
+    """Créer un plant."""
     db_plant = Plant(**plant.model_dump())
     db.add(db_plant)
     db.commit()
@@ -59,9 +76,9 @@ def update_plant(
     plant_id: int,
     plant_update: PlantUpdate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Mettre à jour un plant (admin only)."""
+    """Mettre à jour un plant."""
     plant = db.query(Plant).filter(Plant.id == plant_id).first()
     if not plant:
         raise HTTPException(status_code=404, detail="Plant not found")
@@ -76,9 +93,11 @@ def update_plant(
 
 @router.delete("/plants/{plant_id}")
 def delete_plant(
-    plant_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)
+    plant_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Supprimer un plant (admin only)."""
+    """Supprimer un plant."""
     plant = db.query(Plant).filter(Plant.id == plant_id).first()
     if not plant:
         raise HTTPException(status_code=404, detail="Plant not found")
@@ -92,8 +111,10 @@ def delete_plant(
 
 
 @router.get("/projects", response_model=List[ProjectResponse])
-def get_projects(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """Liste tous les projects (admin only)."""
+def get_projects(
+    db: Session = Depends(get_db), user: User = Depends(require_admin_or_manager)
+):
+    """Liste tous les projects."""
     return db.query(Project).order_by(Project.ordre_affichage).all()
 
 
@@ -101,9 +122,9 @@ def get_projects(db: Session = Depends(get_db), admin: User = Depends(require_ad
 def create_project(
     project: ProjectCreate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Créer un project (admin only)."""
+    """Créer un project."""
     db_project = Project(**project.model_dump())
     db.add(db_project)
     db.commit()
@@ -116,9 +137,9 @@ def update_project(
     project_id: int,
     project_update: ProjectUpdate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Mettre à jour un project (admin only)."""
+    """Mettre à jour un project."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -133,9 +154,11 @@ def update_project(
 
 @router.delete("/projects/{project_id}")
 def delete_project(
-    project_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)
+    project_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Supprimer un project (admin only)."""
+    """Supprimer un project."""
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -152,9 +175,9 @@ def delete_project(
 def create_question(
     question: QuestionCreate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Créer une question (admin only)."""
+    """Créer une question."""
     question_data = question.model_dump()
     service_ids = question_data.pop("service_ids", [])
 
@@ -162,7 +185,6 @@ def create_question(
     db.add(db_question)
     db.commit()
 
-    # Ajouter les relations many-to-many
     if service_ids:
         services = db.query(Service).filter(Service.id.in_(service_ids)).all()
         db_question.services = services
@@ -177,9 +199,9 @@ def update_question(
     question_id: int,
     question_update: QuestionUpdate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Mettre à jour une question (admin only)."""
+    """Mettre à jour une question."""
     question = db.query(Question).filter(Question.id == question_id).first()
     if not question:
         raise HTTPException(status_code=404, detail="Question not found")
@@ -203,9 +225,9 @@ def update_question(
 def delete_question(
     question_id: int,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Supprimer une question (admin only)."""
+    """Supprimer une question."""
     question = db.query(Question).filter(Question.id == question_id).first()
     if not question:
         raise HTTPException(status_code=404, detail="Question not found")
@@ -215,7 +237,7 @@ def delete_question(
     return {"message": "Question deleted"}
 
 
-# ===== USERS =====
+# ===== USERS — ADMIN ONLY =====
 
 
 @router.get("/users", response_model=List[dict])
@@ -250,7 +272,6 @@ def update_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    # Ne pas mettre à jour password si vide
     if "password" in user_data and user_data["password"]:
         user.password_hash = get_password_hash(user_data["password"])
 
@@ -298,9 +319,9 @@ def toggle_user_status(
 def create_category(
     category: CategoryCreate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Créer une catégorie (admin only)."""
+    """Créer une catégorie."""
     db_category = Category(**category.model_dump())
     db.add(db_category)
     db.commit()
@@ -313,9 +334,9 @@ def update_category(
     category_id: int,
     category_update: CategoryUpdate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Mettre à jour une catégorie (admin only)."""
+    """Mettre à jour une catégorie."""
     category = db.query(Category).filter(Category.id == category_id).first()
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
@@ -332,9 +353,9 @@ def update_category(
 def delete_category(
     category_id: int,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Supprimer une catégorie (admin only)."""
+    """Supprimer une catégorie."""
     category = db.query(Category).filter(Category.id == category_id).first()
     if not category:
         raise HTTPException(status_code=404, detail="Category not found")
@@ -351,9 +372,9 @@ def delete_category(
 def create_gravite(
     gravite: GraviteCreate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Créer une gravité (admin only)."""
+    """Créer une gravité."""
     db_gravite = Gravite(**gravite.model_dump())
     db.add(db_gravite)
     db.commit()
@@ -366,9 +387,9 @@ def update_gravite(
     gravite_id: int,
     gravite_update: GraviteUpdate,
     db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Mettre à jour une gravité (admin only)."""
+    """Mettre à jour une gravité."""
     gravite = db.query(Gravite).filter(Gravite.id == gravite_id).first()
     if not gravite:
         raise HTTPException(status_code=404, detail="Gravite not found")
@@ -383,9 +404,11 @@ def update_gravite(
 
 @router.delete("/gravites/{gravite_id}")
 def delete_gravite(
-    gravite_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)
+    gravite_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_admin_or_manager),
 ):
-    """Supprimer une gravité (admin only)."""
+    """Supprimer une gravité."""
     gravite = db.query(Gravite).filter(Gravite.id == gravite_id).first()
     if not gravite:
         raise HTTPException(status_code=404, detail="Gravite not found")

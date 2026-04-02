@@ -60,9 +60,7 @@ class ActionCorrective(Base):
     source = Column(
         String(20), default="manual", index=True
     )  # manual, ai_nlp, ai_yolo, ai_ml
-    ai_confidence = Column(
-        DECIMAL(3, 2), nullable=True
-    )  # Confiance IA (0.00 - 1.00)
+    ai_confidence = Column(DECIMAL(3, 2), nullable=True)  # Confiance IA (0.00 - 1.00)
 
     # ===== DATES =====
     date_echeance = Column(DateTime(timezone=True), nullable=True)
@@ -71,8 +69,8 @@ class ActionCorrective(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     # ===== RELATIONS =====
-    # audit = relationship("Audit", back_populates="actions")
-    # reponse = relationship("Reponse", back_populates="actions")
+    audit = relationship("Audit")
+    reponse = relationship("Reponse")
 
     def __repr__(self):
         return f"<ActionCorrective {self.id} - {self.titre[:30]}... ({self.source})>"

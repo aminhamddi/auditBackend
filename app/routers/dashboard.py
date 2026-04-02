@@ -7,7 +7,7 @@ NOUVEAUX ENDPOINTS :
 3. GET /api/nlp/actions/all - Toutes les actions NLP (ActionsPage)
 """
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import datetime, date
@@ -760,6 +760,183 @@ def get_actions_stats(
         "par_type": par_type,
         "par_priorite": par_priorite,
     }
+
+
+@router.get("/actions/all")
+def get_all_actions_list(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    date_from: str = Query(None, description="Date debut (YYYY-MM-DD)"),
+    date_to: str = Query(None, description="Date fin (YYYY-MM-DD)"),
+    plant_id: int = Query(None, description="Filtrer par plant"),
+    auditeur_id: int = Query(None, description="Filtrer par auditeur"),
+    statut: str = Query(None, description="Filtrer par statut"),
+    type: str = Query(None, description="Filtrer par type"),
+    priorite: str = Query(None, description="Filtrer par priorite"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Liste toutes les actions correctives (paginee, avec filtres)."""
+    from app.models.action_corrective import ActionCorrective
+
+    query = (
+        db.query(ActionCorrective, Audit, Plant, User)
+        .join(Audit, ActionCorrective.audit_id == Audit.id)
+        .join(Plant, Audit.plant_id == Plant.id)
+        .join(User, Audit.auditeur_id == User.id)
+    )
+
+    if date_from:
+        query = query.filter(ActionCorrective.created_at >= date_from)
+    if date_to:
+        query = query.filter(ActionCorrective.created_at <= date_to + " 23:59:59")
+    if plant_id:
+        query = query.filter(Audit.plant_id == plant_id)
+    if auditeur_id:
+        query = query.filter(Audit.auditeur_id == auditeur_id)
+    if statut:
+        query = query.filter(ActionCorrective.statut == statut)
+    if type:
+        query = query.filter(ActionCorrective.type == type)
+    if priorite:
+        query = query.filter(ActionCorrective.priorite == priorite)
+
+    results = (
+        query.order_by(ActionCorrective.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+    return [
+        {
+            "id": action.id,
+            "audit_id": action.audit_id,
+            "reponse_id": action.reponse_id,
+            "titre": action.titre,
+            "description": action.description,
+            "type": action.type,
+            "priorite": action.priorite,
+            "responsable": action.responsable,
+            "designation": action.designation,
+            "statut": action.statut,
+            "source": action.source,
+            "ai_confidence": float(action.ai_confidence)
+            if action.ai_confidence
+            else None,
+            "created_at": action.created_at.isoformat() if action.created_at else None,
+            "plant_id": plant.id,
+            "plant_name": plant.nom,
+            "auditeur_id": user.id,
+            "auditeur_name": user.nom,
+        }
+        for action, audit, plant, user in results
+    ]
+
+
+@router.get("/actions/filters")
+def get_actions_filters(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Retourne les filtres disponibles (plants, auditeurs, types, priorites) pour les actions correctives."""
+
+    # Return ALL plants so the filter always has options
+    plant_rows = (
+        db.query(Plant.id, Plant.nom)
+        .filter(Plant.actif == True)
+        .order_by(Plant.nom)
+        .all()
+    )
+
+    # Return ALL auditeurs (users who have created at least one audit)
+    auditeur_rows = (
+        db.query(User.id, User.nom)
+        .join(Audit, Audit.auditeur_id == User.id)
+        .filter(User.actif == True)
+        .distinct()
+        .order_by(User.nom)
+        .all()
+    )
+
+    return {
+        "plants": [{"id": r.id, "nom": r.nom} for r in plant_rows],
+        "auditeurs": [{"id": r.id, "nom": r.nom} for r in auditeur_rows],
+        "types": ["Maintenance", "Qualité", "Sécurité", "Formation", "Organisation"],
+        "priorites": ["Critique", "Haute", "Moyenne", "Basse"],
+    }
+
+
+@router.patch("/actions/{action_id}/accept")
+def accept_action(
+    action_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Accepter une action corrective (ouverte -> en_cours)."""
+    from app.models.action_corrective import ActionCorrective
+
+    action = db.query(ActionCorrective).filter(ActionCorrective.id == action_id).first()
+    if not action:
+        raise HTTPException(status_code=404, detail="Action not found")
+
+    if action.statut not in ("ouverte",):
+        raise HTTPException(
+            status_code=400, detail="Seules les actions ouvertes peuvent etre acceptees"
+        )
+
+    action.statut = "en_cours"
+    db.commit()
+    db.refresh(action)
+    return {"message": "Action acceptee", "id": action.id, "statut": action.statut}
+
+
+@router.patch("/actions/{action_id}/close")
+def close_action(
+    action_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Cloturer une action corrective (en_cours -> fermee)."""
+    from app.models.action_corrective import ActionCorrective
+
+    action = db.query(ActionCorrective).filter(ActionCorrective.id == action_id).first()
+    if not action:
+        raise HTTPException(status_code=404, detail="Action not found")
+
+    if action.statut != "en_cours":
+        raise HTTPException(
+            status_code=400, detail="Seules les actions en cours peuvent etre cloturees"
+        )
+
+    action.statut = "fermee"
+    db.commit()
+    db.refresh(action)
+    return {"message": "Action cloturee", "id": action.id, "statut": action.statut}
+
+
+@router.patch("/actions/{action_id}/reject")
+def reject_action(
+    action_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Rejeter une action corrective (any -> rejetee)."""
+    from app.models.action_corrective import ActionCorrective
+
+    action = db.query(ActionCorrective).filter(ActionCorrective.id == action_id).first()
+    if not action:
+        raise HTTPException(status_code=404, detail="Action not found")
+
+    if action.statut == "fermee":
+        raise HTTPException(
+            status_code=400, detail="Impossible de rejeter une action cloturee"
+        )
+
+    action.statut = "rejetee"
+    db.commit()
+    db.refresh(action)
+    return {"message": "Action rejetee", "id": action.id, "statut": action.statut}
 
 
 @router.get("/deviations/by-service")

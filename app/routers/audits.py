@@ -53,6 +53,8 @@ def create_audit(
 def get_audits(
     plant: Optional[str] = Query(None),
     statut: Optional[str] = Query(None),
+    date_from: Optional[str] = Query(None),
+    date_to: Optional[str] = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
@@ -62,6 +64,7 @@ def get_audits(
     query = db.query(Audit).options(
         joinedload(Audit.plant_rel),
         joinedload(Audit.project_rel),
+        joinedload(Audit.auditeur),
     )
 
     # Filtres
@@ -69,6 +72,16 @@ def get_audits(
         query = query.join(Plant, Audit.plant_id == Plant.id).filter(Plant.nom == plant)
     if statut:
         query = query.filter(Audit.statut == statut)
+    if date_from:
+        query = query.filter(Audit.date_audit >= date_from)
+    if date_to:
+        query = query.filter(Audit.date_audit <= date_to)
+
+    # Auditeurs ne voient que leurs propres audits (pas les archives)
+    if current_user.role not in ("admin", "manager"):
+        query = query.filter(Audit.auditeur_id == current_user.id)
+        if not statut:
+            query = query.filter(Audit.statut != "archived")
 
     # Pagination
     audits = query.order_by(Audit.date_audit.desc()).offset(offset).limit(limit).all()

@@ -1,6 +1,6 @@
 """Modèle Question."""
 
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, Table
+from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey, ARRAY, Table
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -25,6 +25,10 @@ class Question(Base):
     categorie_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
     gravite_id = Column(Integer, ForeignKey("gravites.id"), nullable=False)
     statut = Column(String(20), default="active")
+
+    # Configuration NLP par question
+    ai_nlp_enabled = Column(Boolean, default=True, nullable=False)
+    ai_nlp_keywords = Column(ARRAY(String), nullable=True)
 
     # Many-to-many relationship with Service
     services = relationship(

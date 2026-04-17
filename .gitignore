@@ -68,3 +68,6 @@ skills/
 DEPLOY.md
 backend.log
 setup_db.py
+antigravity-tracker
+models/*
+.opencode

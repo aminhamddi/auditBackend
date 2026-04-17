@@ -1,0 +1,381 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-04-02",
+    "source": "Audit OEE Checklist",
+    "total_samples": 46,
+    "categories": ["Maintenance", "Qualité", "Sécurité", "Formation", "Organisation"],
+    "designations": ["AA", "DMI", "DMA"],
+    "description": "Training dataset for NLP classification based on real OEE audit checklist"
+  },
+  "samples": [
+    {
+      "id": 1,
+      "audit_point": "Les responsables segment connaissent-ils l'objectif OEE ?",
+      "corrective_action": "Faire un rappel sur les objectifs OEE",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["objectif", "OEE", "responsable", "segment", "rappel"]
+    },
+    {
+      "id": 2,
+      "audit_point": "Est-ce que le coordinateur OEE a préparé des simulations des objectifs OEE ?",
+      "corrective_action": "Faire des simulations OEE et les communiquer",
+      "categories": ["Organisation"],
+      "designation": "AA",
+      "keywords": ["simulation", "OEE", "coordinateur", "objectif"]
+    },
+    {
+      "id": 3,
+      "audit_point": "Définition et affichage des objectifs par machine",
+      "corrective_action": "Afficher les objectifs OEE sur les machines qui n'en ont pas",
+      "categories": ["Organisation"],
+      "designation": "AA",
+      "keywords": ["affichage", "objectif", "machine", "définition"]
+    },
+    {
+      "id": 4,
+      "audit_point": "Organiser une réunion journalière avec les parties prenantes",
+      "corrective_action": "Assurer que la réunion journalière se tienne régulièrement",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["réunion", "journalière", "prenantes", "organisation"]
+    },
+    {
+      "id": 5,
+      "audit_point": "Tout les services annexe sont présents à la réunion.",
+      "corrective_action": "Assurer la présence de tous les services concernés",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["services", "annexe", "présence", "réunion"]
+    },
+    {
+      "id": 6,
+      "audit_point": "Mettre en place un plan de suivi des actions correctives",
+      "corrective_action": "Assurer la mise en place d'un plan d'actions",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["plan", "suivi", "actions", "correctives"]
+    },
+    {
+      "id": 7,
+      "audit_point": "Partager et interpréter régulièrement les résultats OEE (journalière/mensuel).",
+      "corrective_action": "Partager et interpréter régulièrement les résultats OEE",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["partage", "résultats", "OEE", "interprétation"]
+    },
+    {
+      "id": 8,
+      "audit_point": "Connaître le résultat OEE Tunisie (Country)",
+      "corrective_action": "Faire un rappel sur le résultat national (country)",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["résultat", "OEE", "Tunisie", "country", "national"]
+    },
+    {
+      "id": 9,
+      "audit_point": "État 5S des machines découpage",
+      "corrective_action": "Assurer un bon état 5S des machines",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["5S", "état", "découpage", "machine"]
+    },
+    {
+      "id": 10,
+      "audit_point": "Respect standard LTPM selon l'instruction 3406",
+      "corrective_action": "Assurer le respect du standard LTPM",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["LTPM", "standard", "instruction 3406", "respect"]
+    },
+    {
+      "id": 11,
+      "audit_point": "Application de la planification préventive des machines de coupe et le résultat MTBF actuel",
+      "corrective_action": "Assurer le bon déroulement de la maintenance préventive",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["préventive", "coupe", "MTBF", "planification", "maintenance"]
+    },
+    {
+      "id": 12,
+      "audit_point": "La base de données CAO et OEE sont-elles concordantes ?",
+      "corrective_action": "Assurer que les données CAO et OEE soient concordantes",
+      "categories": ["Qualité"],
+      "designation": "DMI",
+      "keywords": ["CAO", "OEE", "concordance", "données", "base"]
+    },
+    {
+      "id": 13,
+      "audit_point": "Vérifiez l'état des machines (Table, guide pour le fil, Scanner, zone rouge/verte pour l'outil)",
+      "corrective_action": "Assurer que la machine soit bien équipée",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["état", "table", "scanner", "outil", "fil", "machine"]
+    },
+    {
+      "id": 14,
+      "audit_point": "Asservissement des équipements de mesure. (traction, micromètre, règle sur la machine,etc)",
+      "corrective_action": "Assurer la disponibilité des équipements de mesure",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["mesure", "traction", "micromètre", "règle", "équipement"]
+    },
+    {
+      "id": 15,
+      "audit_point": "Gestion de retour des outils et des kits joint est-il respecté",
+      "corrective_action": "Assurer le bon retour des outils et des kits joints",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["outils", "kits", "joints", "retour", "gestion"]
+    },
+    {
+      "id": 16,
+      "audit_point": "les déclarations du temps d'arrêt technique dans le système et dans le bon de travail sont-elles cohérentes",
+      "corrective_action": "Assurer une déclaration fiable des temps d'arrêt technique",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["arrêt", "technique", "déclaration", "temps", "bon de travail"]
+    },
+    {
+      "id": 17,
+      "audit_point": "L'opérateur connaît-il l'objectif ainsi que le résultat OEE de son segment et de sa machine du jour-1 ?",
+      "corrective_action": "Faire un rappel des objectifs OEE pour les opérateurs",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["opérateur", "objectif", "segment", "machine", "résultat", "OEE"]
+    },
+    {
+      "id": 18,
+      "audit_point": "L'opérateur a-t-il été formé sur (OEE, performance, disponibilité, setupTime, Code d'OEE.etc)?",
+      "corrective_action": "Organiser une formation de recyclage sur l'OEE pour les opérateurs",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["formation", "recyclage", "OEE", "opérateur", "performance"]
+    },
+    {
+      "id": 19,
+      "audit_point": "L'opérateur saisit-il correctement les codes d'arrêt ?",
+      "corrective_action": "Refaire une formation de recyclage pour une saisie correcte des codes d'arrêt",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["codes", "arrêt", "saisie", "opérateur", "formation"]
+    },
+    {
+      "id": 20,
+      "audit_point": "L'opérateur a-t-il passé l'examen CADU chaque année selon l'instruction 3323 ?",
+      "corrective_action": "S'assurer que tous les opérateurs aient passé l'examen CADU",
+      "categories": ["Formation"],
+      "designation": "DMI",
+      "keywords": ["CADU", "examen", "annuel", "instruction 3323", "opérateur"]
+    },
+    {
+      "id": 21,
+      "audit_point": "L'opérateur a-t-il passé test de requalification chaque sémestre selon l'instruction 3323 ?",
+      "corrective_action": "S'assurer que tous les opérateurs aient passé le test de requalification",
+      "categories": ["Formation"],
+      "designation": "DMI",
+      "keywords": ["requalification", "test", "semestre", "instruction 3323", "opérateur"]
+    },
+    {
+      "id": 22,
+      "audit_point": "L'opérateur connaît les procédures d'obtention de la prime OPEX",
+      "corrective_action": "Organiser une formation de recyclage sur les procédures d'obtention de la prime OPEX",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["OPEX", "prime", "procédure", "opérateur"]
+    },
+    {
+      "id": 23,
+      "audit_point": "Paramètres de réglage PR(paramètres de réglage) de la machine conformément à l'instruction 3407?",
+      "corrective_action": "Faire le réglage conforme des paramètres",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["réglage", "paramètres", "PR", "instruction 3407", "machine"]
+    },
+    {
+      "id": 24,
+      "audit_point": "La Vitesse recommendé est-il respecté",
+      "corrective_action": "S'assurer du respect des vitesses recommandées",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["vitesse", "recommandée", "respect"]
+    },
+    {
+      "id": 25,
+      "audit_point": "La vérification des vitesses de pivotement et de térrage a-t-elle lieu au début de chaque commande ?",
+      "corrective_action": "S'assurer que la vitesse de pivotement et de terrage soit par défaut vérifiée",
+      "categories": ["Maintenance"],
+      "designation": "DMI",
+      "keywords": ["pivotement", "terrage", "vitesse", "vérification", "commande"]
+    },
+    {
+      "id": 26,
+      "audit_point": "OEE Live a-t-il été installé et exploité?",
+      "corrective_action": "Assurer l'installation et l'exploitation de OEE Live",
+      "categories": ["Formation"],
+      "designation": "DMI",
+      "keywords": ["OEE Live", "installation", "exploitation", "logiciel"]
+    },
+    {
+      "id": 27,
+      "audit_point": "la base de donnée Access est-il bien manipulé ?",
+      "corrective_action": "Organiser une formation de recyclage sur Access",
+      "categories": ["Qualité"],
+      "designation": "AA",
+      "keywords": ["Access", "base de données", "manipulation", "formation"]
+    },
+    {
+      "id": 28,
+      "audit_point": "OEE Power BI reporting est-il bien manipulé?",
+      "corrective_action": "Organiser une formation de recyclage sur Power BI",
+      "categories": ["Qualité"],
+      "designation": "AA",
+      "keywords": ["Power BI", "reporting", "OEE", "formation"]
+    },
+    {
+      "id": 29,
+      "audit_point": "Le PDCA OEE-WSD est-il mis à jour ?",
+      "corrective_action": "Mettre à jour le PDCA OEE-WSD",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["PDCA", "OEE-WSD", "mise à jour"]
+    },
+    {
+      "id": 30,
+      "audit_point": "Connaître la méthode de calcul d'OEE-J1-G4",
+      "corrective_action": "Organiser une formation de recyclage sur cette méthode",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["calcul", "OEE-J1-G4", "méthode"]
+    },
+    {
+      "id": 31,
+      "audit_point": "Connaître les règles & procédures de désactivation par (shift & day)",
+      "corrective_action": "Formation de recyclage sur les procédures de désactivation par shift/jour",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["désactivation", "shift", "day", "procédure"]
+    },
+    {
+      "id": 32,
+      "audit_point": "Connaître les règles & procédures de désactivation par machine",
+      "corrective_action": "Formation de recyclage sur les procédures de désactivation par machine",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["désactivation", "machine", "procédure", "règles"]
+    },
+    {
+      "id": 33,
+      "audit_point": "Connaître les règles et les procédures de mise en rebut des équipements",
+      "corrective_action": "Formation de recyclage sur les procédures de mise en rebut",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["mise en rebut", "équipement", "procédure"]
+    },
+    {
+      "id": 34,
+      "audit_point": "Connaître les règles et les procédures de transfert des équipements",
+      "corrective_action": "Formation de recyclage sur les procédures de transfert",
+      "categories": ["Formation"],
+      "designation": "AA",
+      "keywords": ["transfert", "équipement", "procédure"]
+    },
+    {
+      "id": 35,
+      "audit_point": "Savoir quand et comment remplir le formulaire WI3366.",
+      "corrective_action": "Formation de recyclage sur la procédure de remplissage du formulaire WI3366",
+      "categories": ["Organisation"],
+      "designation": "AA",
+      "keywords": ["WI3366", "formulaire", "remplissage"]
+    },
+    {
+      "id": 36,
+      "audit_point": "Savoir quand et comment remplir le formulaire de mise en rebut WSD.",
+      "corrective_action": "Formation de recyclage sur la procédure de mise en rebut des équipements",
+      "categories": ["Organisation"],
+      "designation": "AA",
+      "keywords": ["WSD", "mise en rebut", "formulaire"]
+    },
+    {
+      "id": 37,
+      "audit_point": "Gestion des commandes urgentes",
+      "corrective_action": "Assurer une bonne gestion des commandes urgentes",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["commandes", "urgentes", "gestion"]
+    },
+    {
+      "id": 38,
+      "audit_point": "Gestion et application de fixation de job sur les machines",
+      "corrective_action": "Assurer une fixation optimale des jobs sur les machines",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["fixation", "jobs", "machines", "application"]
+    },
+    {
+      "id": 39,
+      "audit_point": "L'inventaire tournant se déroule-t-il régulièrement au niveau du pagode ?",
+      "corrective_action": "Assurer le bon déroulement de l'inventaire tournant",
+      "categories": ["Qualité"],
+      "designation": "DMI",
+      "keywords": ["inventaire", "tournant", "pagode", "stock"]
+    },
+    {
+      "id": 40,
+      "audit_point": "La demande client et la taille des cartes sont-elles cohérentes ?",
+      "corrective_action": "S'assurer que les cartes et la demande client soient cohérentes",
+      "categories": ["Qualité"],
+      "designation": "DMI",
+      "keywords": ["cartes", "demande", "client", "cohérence"]
+    },
+    {
+      "id": 41,
+      "audit_point": "Vérifier la fiabilité du stock",
+      "corrective_action": "Assurer une bonne fiabilité du stock",
+      "categories": ["Qualité"],
+      "designation": "DMI",
+      "keywords": ["stock", "fiabilité"]
+    },
+    {
+      "id": 42,
+      "audit_point": "Vérifier l'état des produits non enregistrés (not stored)",
+      "corrective_action": "S'assurer que tous les produits soient enregistrés et ne dépassent pas 2 h hors système",
+      "categories": ["Qualité"],
+      "designation": "DMI",
+      "keywords": ["non enregistré", "not stored", "hors système", "produits"]
+    },
+    {
+      "id": 43,
+      "audit_point": "Vérifier si la date cible (target date) est respectée",
+      "corrective_action": "Assurer le respect et le suivi des dates cibles",
+      "categories": ["Qualité"],
+      "designation": "DMI",
+      "keywords": ["date cible", "target", "respect", "suivi"]
+    },
+    {
+      "id": 44,
+      "audit_point": "Vérifier l'alimentation de SR",
+      "corrective_action": "Assurer une bonne alimentation des SR",
+      "categories": ["Organisation"],
+      "designation": "DMI",
+      "keywords": ["alimentation", "SR", "approvisionnement"]
+    },
+    {
+      "id": 45,
+      "audit_point": "Existe-t-il des chantiers d'amélioration de l'OEE ?",
+      "corrective_action": "Lancer des chantiers d'amélioration et en assurer le suivi",
+      "categories": ["Organisation"],
+      "designation": "AA",
+      "keywords": ["chantiers", "amélioration", "OEE"]
+    },
+    {
+      "id": 46,
+      "audit_point": "Existe-t-il un PDCA OEE segment avec un suivi des actions?",
+      "corrective_action": "Prévoir un PDCA OEE segment avec suivi des actions",
+      "categories": ["Organisation"],
+      "designation": "AA",
+      "keywords": ["PDCA", "OEE", "segment", "suivi", "actions"]
+    }
+  ]
+}

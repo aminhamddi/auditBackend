@@ -7,7 +7,7 @@ Endpoints disponibles :
 - GET /api/nlp/stats : Statistiques NLP globales
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status, Body, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import List, Dict, Optional
 from pydantic import BaseModel
@@ -209,9 +209,9 @@ def generate_actions_for_audit(
 
             # Contexte pour templates
             context = {
-                "machine": "équipement",  # TODO: extraire des keywords
-                "service": audit.service if hasattr(audit, "service") else "production",
-                "zone": audit.plant,
+                "machine": "équipement",
+                "service": audit.service.nom if audit.service else "production",
+                "zone": audit.plant_rel.nom if audit.plant_rel else "atelier",
                 "probleme": nlp_result.get("text_clean", "")[:100],
             }
 
@@ -459,12 +459,25 @@ def get_nlp_stats(
         (total_non_rejetees / total_actions * 100) if total_actions > 0 else 0
     )
 
+    # Confiance moyenne réelle depuis la DB
+    from sqlalchemy import func as sql_func
+
+    avg_confidence = (
+        db.query(sql_func.avg(ActionCorrective.ai_confidence))
+        .filter(
+            ActionCorrective.source == "ai_nlp",
+            ActionCorrective.ai_confidence.isnot(None),
+        )
+        .scalar()
+    )
+    confiance_moyenne = round(float(avg_confidence), 2) if avg_confidence else 0.0
+
     return {
         "total_actions_nlp": total_actions,
         "actions_by_type": actions_by_type,
         "actions_by_priority": actions_by_priority,
         "taux_acceptation": round(taux_acceptation, 2),
-        "confiance_moyenne": 0.80,  # TODO: calculer moyenne réelle
+        "confiance_moyenne": confiance_moyenne,
     }
 
 

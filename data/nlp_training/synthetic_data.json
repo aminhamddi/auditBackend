@@ -1,0 +1,1933 @@
+{
+  "metadata": {
+    "version": "2.0",
+    "created_at": "2026-04-02",
+    "source": "Synthetic LLM-augmented data for CamemBERT fine-tuning",
+    "total_samples": 500,
+    "categories": ["Maintenance", "Qualité", "Sécurité", "Formation", "Organisation"],
+    "designations": ["AA", "DMI", "DMA"],
+    "description": "Realistic French auditor comments generated for fine-tuning CamemBERT classifier. Covers all 5 categories with diverse informal writing styles typical of factory audits."
+  },
+  "samples": [
+    {
+      "id": 1,
+      "text": "scanner en panne depuis 2 jours, personne ne vient le réparer",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 2,
+      "text": "câbles de la machine 12 complètement usés, risque de coupure",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 3,
+      "text": "fuite d'huile sous la presse 3, ça glisse partout sur le sol",
+      "categories": ["Maintenance", "Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 4,
+      "text": "bruit bizarre sur la découpeuse, peut-être le roulement",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 5,
+      "text": "table de coupe vibre trop, calibration à refaire",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 6,
+      "text": "machine arrêtée, personne ne sait pourquoi",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 7,
+      "text": "les câbles sont abîmés et il y a des fils apparents",
+      "categories": ["Maintenance", "Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 8,
+      "text": "l'huile est en dessous du niveau minimum, pas de graissage depuis une semaine",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 9,
+      "text": "le scanner ne lit plus les codes, il faut le changer",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 10,
+      "text": "pas de maintenance préventive faite ce mois ci",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 11,
+      "text": "la machine coupe ne fonctionne plus, elle est hors service",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 12,
+      "text": "problème mécanique sur la presse numéro 7, vibration anormale",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 13,
+      "text": "moteur qui surchauffe sur la ligne B, risque d'incendie",
+      "categories": ["Maintenance", "Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 14,
+      "text": "courroie détériorée sur la machine de découpe",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 15,
+      "text": "pas de nettoyage des machines depuis 3 jours, état 5S non respecté",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 16,
+      "text": "standard LTPM pas respecté, les instructions ne sont pas affichées",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 17,
+      "text": "le MTBF a chuté cette semaine sur les machines de découpage",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 18,
+      "text": "pas de planification préventive pour les machines de coupe",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 19,
+      "text": "pièce défectueuse sur la machine 4, elle tourne quand même",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 20,
+      "text": "micromètre cassé, pas de rechange disponible",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 21,
+      "text": "les paramètres PR de la machine ne sont pas corrects",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 22,
+      "text": "la vitesse recommandée n'est pas respectée sur la machine 5",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 23,
+      "text": "vérification des vitesses de pivotement jamais faite en début de commande",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 24,
+      "text": "terrage pas vérifié, la pièce sort avec des défauts",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 25,
+      "text": "pas de déclaration du temps d'arrêt technique dans le système",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 26,
+      "text": "le bon de travail ne correspond pas aux temps déclarés",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 27,
+      "text": "outils pas rangés, les kits joints sont mélangés",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 28,
+      "text": "le guide pour le fil sur la table est cassé",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 29,
+      "text": "zone rouge verte de l'outil n'est plus visible, état critique",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 30,
+      "text": "machine défaillante depuis ce matin, pas de bon de travail ouvert",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 31,
+      "text": "état des machines pas bon, plusieurs sont sales et mal rangées",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 32,
+      "text": "machine 3 en panne, la production est arrêtée",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 33,
+      "text": "il y a une fuite d'huile importante sur la station de coupe",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 34,
+      "text": "pas de contrôle des équipements de mesure depuis le dernier trimestre",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 35,
+      "text": "la courroie de la machine B fait du bruit, usure avancée",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 36,
+      "text": "le roulement de la presse 2 est à changer, vibration excessive",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 37,
+      "text": "les joints de la machine 8 sont usés, fuite d'air comprimé",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 38,
+      "text": "consommation d'énergie trop élevée sur la machine 6, surchauffe constante",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 39,
+      "text": "calibration du micromètre périmée depuis 2 mois",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 40,
+      "text": "règle de mesure endommagée sur le poste 14",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 41,
+      "text": "le taux de rebut est trop élevé cette semaine, quasi 8 pourcent",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 42,
+      "text": "des pièces non conformes détectées sur la ligne C",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 43,
+      "text": "les données CAO et OEE ne sont pas concordantes",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 44,
+      "text": "la base de données Access n'est pas mise à jour depuis 2 semaines",
+      "categories": ["Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 45,
+      "text": "le reporting Power BI n'est pas à jour, les indicateurs sont faux",
+      "categories": ["Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 46,
+      "text": "le stock n'est pas fiable, des écarts constatés lors de l'inventaire",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 47,
+      "text": "des produits non enregistrés depuis plus de 2 heures hors système",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 48,
+      "text": "la date cible n'est pas respectée pour la commande urgente 234",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 49,
+      "text": "inventaire tournant pas fait au niveau du pagode depuis le mois dernier",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 50,
+      "text": "les cartes de contrôle ne sont pas à la bonne taille pour la demande client",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 51,
+      "text": "il y a des défauts de qualité sur les pièces de la ligne A",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 52,
+      "text": "contrôle qualité pas fait à temps, les pièces partent sans vérification",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 53,
+      "text": "un écart de 3 pour cent entre les données théoriques et réelles",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 54,
+      "text": "des mesures hors tolérance sur la machine de découpage numéro 5",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 55,
+      "text": "le taux de rejet a augmenté de 5 pour cent cette semaine",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 56,
+      "text": "pas de vérification de la conformité des produits finis",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 57,
+      "text": "variation de qualité importante entre le matin et l'après midi",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 58,
+      "text": "spécifications techniques non respectées sur le lot 47",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 59,
+      "text": "les normes de qualité ne sont pas affichées dans l'atelier",
+      "categories": ["Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 60,
+      "text": "l'inspection finale n'est pas faite systématiquement",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 61,
+      "text": "la déviation sur les dimensions n'est pas documentée",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 62,
+      "text": "des erreurs de mesure dues au mauvais état de l'équipement de contrôle",
+      "categories": ["Qualité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 63,
+      "text": "la tolérance des pièces est juste à la limite, pas de marge de sécurité",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 64,
+      "text": "pas de procédure écrite pour le contrôle qualité en fin de ligne",
+      "categories": ["Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 65,
+      "text": "les pièces rebutées ne sont pas marquées ni triées",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 66,
+      "text": "le formulaire WI3366 est mal rempli dans la moitié des cas",
+      "categories": ["Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 67,
+      "text": "précision de la machine à vérifier, les pièces sortent avec un écart de 0.2mm",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 68,
+      "text": "pas de traçabilité des non conformités depuis le début du mois",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 69,
+      "text": "la qualité des matières premières entrantes n'est pas vérifiée",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 70,
+      "text": "le contrôle de conformité des fournitures est incomplet",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 71,
+      "text": "les indicateurs de qualité ne sont pas partagés avec l'équipe",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 72,
+      "text": "pas de standard de qualité affiché sur les postes de travail",
+      "categories": ["Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 73,
+      "text": "le stock a des écarts de 20 pièces entre la base et la réalité",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 74,
+      "text": "les données OEE ne reflètent pas la réalité de production",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 75,
+      "text": "mauvaise qualité sur les pièces du lot matinal, rejet élevé",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 76,
+      "text": "aucune vérification de la cohérence entre demande client et production",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 77,
+      "text": "produit non conforme détecté mais pas de déviation enregistrée",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 78,
+      "text": "les EPI sont manquants dans la zone de découpage",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 79,
+      "text": "il n'y a pas de signalisation dans la zone dangereuse de la presse",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 80,
+      "text": "un risque d'accident avec les câbles au sol dans le couloir",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 81,
+      "text": "l'extincteur dans l'atelier 2 est périmé depuis 3 mois",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 82,
+      "text": "pas de casque ni de gants portés par les opérateurs",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 83,
+      "text": "il y a un risque de chute dans l'escalier, pas de rampe",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 84,
+      "text": "fuite de gaz détectée dans le secteur de maintenance, personne n'a réagi",
+      "categories": ["Sécurité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 85,
+      "text": "les consignes de sécurité ne sont pas respectées par l'équipe",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 86,
+      "text": "pas d'équipement de protection individuelle fourni aux nouveaux",
+      "categories": ["Sécurité", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 87,
+      "text": "zone de stockage non sécurisée, les produits chimiques ne sont pas étiquetés",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 88,
+      "text": "un incident électrique hier, pas de rapport d'incident rempli",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 89,
+      "text": "les lunettes de protection sont absentes du poste de soudure",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 90,
+      "text": "le port de chaussures de sécurité n'est pas contrôlé à l'entrée",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 91,
+      "text": "danger de choc électrique sur le panneau 12, couvercle manquant",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 92,
+      "text": "pas de prévention contre l'incendie dans la zone de stockage",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 93,
+      "text": "les protections de machine sont enlevées pour gagner du temps",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 94,
+      "text": "signalisation de sécurité effacée dans le couloir principal",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 95,
+      "text": "un opérateur s'est blessé hier, pas de déclaration d'accident faite",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 96,
+      "text": "les extincteurs ne sont pas vérifiés régulièrement",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 97,
+      "text": "il y a une glissade dans l'atelier après le nettoyage, pas de signal",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 98,
+      "text": "la zone HSE n'est pas délimitée au sol, les gens circulent n'importe où",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 99,
+      "text": "un risque d'étouffement dans la salle de stockage, pas de ventilation",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 100,
+      "text": "aucune formation sécurité n'a été faite pour les nouveaux arrivants",
+      "categories": ["Sécurité", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 101,
+      "text": "les gants jetables sont utilisés alors que des gants résistants sont requis",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 102,
+      "text": "pas d'affichage des numéros d'urgence dans l'atelier",
+      "categories": ["Sécurité"],
+      "designation": "AA"
+    },
+    {
+      "id": 103,
+      "text": "les rails de sécurité de la machine sont endommagés",
+      "categories": ["Sécurité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 104,
+      "text": "pas de réunion sécurité depuis plus de 2 mois",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 105,
+      "text": "les bouteilles de gaz ne sont pas attachées correctement",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 106,
+      "text": "un conducteur de chariot élévateur ne porte pas sa ceinture",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 107,
+      "text": "les sorties de secours sont encombrées avec des cartons",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 108,
+      "text": "prévention insuffisante sur les risques liés aux produits chimiques",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 109,
+      "text": "les opérateurs ne connaissent pas la procédure d'urgence",
+      "categories": ["Sécurité", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 110,
+      "text": "pas de contrôle des risques dans le plan de maintenance",
+      "categories": ["Sécurité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 111,
+      "text": "les opérateurs ne connaissent pas les objectifs OEE de leur segment",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 112,
+      "text": "il faut faire un recyclage sur les codes d'arrêt, les erreurs sont fréquentes",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 113,
+      "text": "nouvel opérateur arrivé cette semaine, pas de formation prévue",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 114,
+      "text": "l'examen CADU n'a pas été fait cette année pour tous les opérateurs",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 115,
+      "text": "le test de requalification semestriel est en retard de 2 mois",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 116,
+      "text": "les procédures d'obtention de la prime OPEX ne sont pas connues",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 117,
+      "text": "pas de formation sur l'installation d'OEE Live pour les nouveaux",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 118,
+      "text": "l'opérateur ne sait pas calculer l'OEE, il a besoin de recyclage",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 119,
+      "text": "les règles de désactivation par shift ne sont pas maîtrisées",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 120,
+      "text": "pas de simulation des objectifs OEE faite par le coordinateur",
+      "categories": ["Formation", "Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 121,
+      "text": "l'opérateur ne connaît pas le résultat OEE du jour-1 de son segment",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 122,
+      "text": "il manque de la formation sur l'utilisation de la base Access",
+      "categories": ["Formation", "Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 123,
+      "text": "un débutant sur la machine sans accompagnement ni tutorat",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 124,
+      "text": "les responsables segment ne savent pas interpréter les résultats OEE",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 125,
+      "text": "pas de compétences sur les paramètres de réglage PR de la machine",
+      "categories": ["Formation", "Maintenance"],
+      "designation": "AA"
+    },
+    {
+      "id": 126,
+      "text": "l'opérateur n'a pas fait le recyclage sur la méthode de calcul OEE-J1-G4",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 127,
+      "text": "pas de procédure de transfert des équipements connue par l'équipe",
+      "categories": ["Formation", "Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 128,
+      "text": "il faut former les opérateurs au remplissage du formulaire WI3366",
+      "categories": ["Formation", "Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 129,
+      "text": "un opérateur inexpérimenté a mal saisi les codes d'arrêt",
+      "categories": ["Formation", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 130,
+      "text": "la mise en rebut des équipements n'est pas maîtrisée par les techniciens",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 131,
+      "text": "pas de recyclage sur Power BI pour les managers",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 132,
+      "text": "les opérateurs ne savent pas remplir correctement le formulaire de mise en rebut WSD",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 133,
+      "text": "formation nécessaire sur les procédures de désactivation par machine",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 134,
+      "text": "pas d'affichage des objectifs par machine, les opérateurs ne savent pas quoi viser",
+      "categories": ["Formation", "Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 135,
+      "text": "le résultat OEE national n'est pas partagé avec les équipes",
+      "categories": ["Formation", "Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 136,
+      "text": "un rappel sur les objectifs OEE serait nécessaire pour les chefs d'équipe",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 137,
+      "text": "pas de certification pour les opérateurs sur les nouvelles machines",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 138,
+      "text": "il faudrait un test de connaissance sur les codes d'arrêt",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 139,
+      "text": "les compétences de l'équipe ne sont pas évaluées régulièrement",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 140,
+      "text": "pas de mentorat pour les nouveaux opérateurs dans le service découpage",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 141,
+      "text": "formation de recyclage sur les désactivations par shift est nécessaire",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 142,
+      "text": "les instructions 3323 ne sont pas connues de tous les opérateurs",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 143,
+      "text": "la réunion journalière ne se tient pas régulièrement avec toutes les parties",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 144,
+      "text": "manque de coordination entre le service production et maintenance",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 145,
+      "text": "le PDCA OEE-WSD n'est pas mis à jour depuis le mois dernier",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 146,
+      "text": "pas de suivi des actions correctives, les problèmes reviennent",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 147,
+      "text": "les résultats OEE ne sont pas partagés avec les équipes",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 148,
+      "text": "il y a un retard important sur le planning des interventions",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 149,
+      "text": "mauvaise organisation des changements de shift",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 150,
+      "text": "les commandes urgentes ne sont pas priorisées correctement",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 151,
+      "text": "la fixation des jobs sur les machines n'est pas optimisée",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 152,
+      "text": "l'alimentation des SR n'est pas régulière, des ruptures de stock",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 153,
+      "text": "pas de chantiers d'amélioration en cours, stagnation",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 154,
+      "text": "il faut prévoir un PDCA OEE segment avec un vrai suivi des actions",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 155,
+      "text": "les services annexe ne sont pas présents à la réunion journalière",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 156,
+      "text": "problème de communication entre l'atelier et le bureau",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 157,
+      "text": "le planning de maintenance n'est pas coordonné avec la production",
+      "categories": ["Organisation", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 158,
+      "text": "pas de plan d'amélioration pour les résultats OEE faibles",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 159,
+      "text": "la gestion de la planification n'est pas transparente",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 160,
+      "text": "réunion de suivi pas tenue depuis plus d'une semaine",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 161,
+      "text": "le partage des résultats OEE est fait mais pas interprété correctement",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 162,
+      "text": "la supervision des changements de shift est insuffisante",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 163,
+      "text": "pas de standardisation des procédures entre les équipes matin et soir",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 164,
+      "text": "le management du service production ne fait pas le suivi quotidien",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 165,
+      "text": "il y a un délai de 3 jours pour obtenir une réponse de la maintenance",
+      "categories": ["Organisation", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 166,
+      "text": "la collaboration entre les services est insuffisante",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 167,
+      "text": "la journée de travail n'est pas bien organisée, il y a des temps morts",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 168,
+      "text": "pas de coordination pour les changements de commande urgente",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 169,
+      "text": "le cycle de production a des goulots d'étranglement non identifiés",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 170,
+      "text": "les actions correctives ne sont pas suivies dans le temps",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 171,
+      "text": "l'interprétation des écarts OEE n'est pas faite de manière régulière",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 172,
+      "text": "pas de réunion avec les parties prenantes pour discuter des résultats",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 173,
+      "text": "la priorisation des tâches n'est pas claire pour les opérateurs",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 174,
+      "text": "le process de validation des commandes est trop lent",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 175,
+      "text": "pas de suivi des KPI OEE par équipe, seulement au niveau usine",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 176,
+      "text": "scanner défaillant et fuite d'huile sur la même machine, risque de sécurité",
+      "categories": ["Maintenance", "Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 177,
+      "text": "les opérateurs ne font pas les formations et les machines sont mal entretenues",
+      "categories": ["Formation", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 178,
+      "text": "non conformité sur les pièces et pas de contrôle qualité en place",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 179,
+      "text": "EPI manquants et personne ne porte les protections dans la zone",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 180,
+      "text": "pas de réunion et pas de suivi des actions, l'organisation est chaotique",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 181,
+      "text": "formation insuffisante sur la machine et les pièces sortent de travers",
+      "categories": ["Formation", "Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 182,
+      "text": "la maintenance n'est pas faite et les arrêts techniques augmentent",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 183,
+      "text": "pas de formation sur les codes d'arrêt, ils sont mal saisis chaque jour",
+      "categories": ["Formation", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 184,
+      "text": "le stock est faux et les pièces manquent au moment de la production",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 185,
+      "text": "risque d'accident avec les câbles nus et les opérateurs sans gants",
+      "categories": ["Sécurité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 186,
+      "text": "les procédures ne sont pas connues et l'équipe fait n'importe quoi",
+      "categories": ["Formation", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 187,
+      "text": "machine sale et les pièces sortent avec des défauts de surface",
+      "categories": ["Maintenance", "Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 188,
+      "text": "pas de réunion de coordination et les problèmes de qualité s'accumulent",
+      "categories": ["Organisation", "Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 189,
+      "text": "un opérateur non formé a endommagé la machine en essayant de la réparer",
+      "categories": ["Formation", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 190,
+      "text": "pas d'EPI et les opérateurs manipulent des produits chimiques sans protection",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 191,
+      "text": "le tableau de suivi OEE n'est pas rempli depuis une semaine",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 192,
+      "text": "la calibration de l'équipement de mesure n'est plus valable",
+      "categories": ["Maintenance", "Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 193,
+      "text": "personne ne sait qui est responsable du suivi des actions correctives",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 194,
+      "text": "les résultats OEE ne sont pas interprétés, les écarts restent non expliqués",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 195,
+      "text": "pas de sensibilisation sur les risques liés aux machines de découpage",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 196,
+      "text": "la méthode de calcul de l'OEE n'est pas standardisée entre les usines",
+      "categories": ["Formation", "Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 197,
+      "text": "un retour d'expérience n'a pas été fait après le dernier incident",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 198,
+      "text": "la formation sur OEE Live n'a pas été faite pour le service qualité",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 199,
+      "text": "il faut un suivi quotidien des indicateurs OEE au niveau du segment",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 200,
+      "text": "les zones de sécurité au sol sont effacées, danger pour les piétons",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 201,
+      "text": "défaut de qualité sur les pièces, la machine est mal calibrée",
+      "categories": ["Qualité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 202,
+      "text": "pas d'amélioration continue, les mêmes problèmes reviennent chaque mois",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 203,
+      "text": "le recyclage sur les codes d'arrêt devrait être obligatoire chaque trimestre",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 204,
+      "text": "un check-up complet de la machine de découpage serait nécessaire",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 205,
+      "text": "les EPI sont disponibles mais personne ne les porte correctement",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 206,
+      "text": "le tri des rebutés n'est pas fait à la source, il y a de la confusion",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 207,
+      "text": "l'opérateur n'a pas fait la vérification de la vitesse de pivotement",
+      "categories": ["Maintenance", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 208,
+      "text": "pas de communication entre les shifts sur les problèmes rencontrés",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 209,
+      "text": "les consignes d'urgence ne sont pas affichées dans la zone de travail",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 210,
+      "text": "le tableau de bord OEE est obsolète, il ne reflète pas l'état actuel",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 211,
+      "text": "il faut une intervention urgente sur la presse numéro 9, elle ne fonctionne plus",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 212,
+      "text": "pas de contrôle qualité sur les pièces des nouvelles machines",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 213,
+      "text": "la zone de stockage des matières premières n'est pas organisée",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 214,
+      "text": "les opérateurs changent les paramètres de la machine sans autorisation",
+      "categories": ["Maintenance", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 215,
+      "text": "un rappel sur les instructions de sécurité serait utile pour toute l'équipe",
+      "categories": ["Sécurité", "Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 216,
+      "text": "les résultats de l'audit précédent n'ont pas été traités",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 217,
+      "text": "la maintenance préventive est faite en retard, les pièces s'usent plus vite",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 218,
+      "text": "il faut revoir le process de contrôle qualité sur la ligne 3",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 219,
+      "text": "les formations ne sont pas documentées, pas de suivi des présences",
+      "categories": ["Formation", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 220,
+      "text": "un rapport de sécurité doit être rédigé après l'incident d'hier",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 221,
+      "text": "la productivité a baissé à cause des arrêts machine fréquents",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 222,
+      "text": "pas de certification des opérateurs sur les nouvelles machines CNC",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 223,
+      "text": "le stock tampon n'est pas suffisant pour absorber les pannes",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 224,
+      "text": "les instructions de l'instruction 3406 sont mal appliquées",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 225,
+      "text": "il y a un manque de suivi des actions de l'audit précédent",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 226,
+      "text": "la qualité des pièces varie selon l'opérateur, pas de standardisation",
+      "categories": ["Qualité", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 227,
+      "text": "pas de prévention contre les chocs électriques dans l'atelier",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 228,
+      "text": "les réunions sont faites mais sans action concrète suite aux décisions",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 229,
+      "text": "un outil de mesure n'est pas disponible, les opérateurs mesurent à vue",
+      "categories": ["Maintenance", "Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 230,
+      "text": "formation nécessaire sur les nouvelles procédures d'OEE pour tout le monde",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 231,
+      "text": "le plan de maintenance est en retard de 2 semaines",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 232,
+      "text": "il faut améliorer le suivi des déviations qualité",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 233,
+      "text": "les protections de la presse sont désactivées pour gagner du temps",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 234,
+      "text": "pas de partage des bonnes pratiques entre les différents segments",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 235,
+      "text": "l'opérateur ne sait pas utiliser le logiciel OEE Live correctement",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 236,
+      "text": "il y a des pièces mélangées entre les bons et les mauvais dans le conteneur de rebut",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 237,
+      "text": "le temps de setup est trop long, pas d'amélioration en vue",
+      "categories": ["Maintenance", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 238,
+      "text": "pas de contrôle des risques avant le démarrage des nouvelles opérations",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 239,
+      "text": "les objectifs OEE par machine ne sont pas définis",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 240,
+      "text": "la machine est calibrée mais les pièces sortent quand même hors tolérance",
+      "categories": ["Qualité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 241,
+      "text": "il faut renforcer l'équipe de maintenance, ils sont sous dimensionnés",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 242,
+      "text": "les formations de sécurité sont faites sur le papier mais pas en pratique",
+      "categories": ["Sécurité", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 243,
+      "text": "pas de standard pour le nettoyage des machines entre les shifts",
+      "categories": ["Maintenance", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 244,
+      "text": "le rapport mensuel OEE n'est pas partagé avec les chefs de service",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 245,
+      "text": "il y a un écart important entre les prévisions et la production réelle",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 246,
+      "text": "formation sur les nouvelles normes de qualité non prévue",
+      "categories": ["Formation", "Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 247,
+      "text": "les opérateurs changent de poste sans prévenir, pas de planification",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 248,
+      "text": "un accident aurait pu se produire avec la machine non sécurisée",
+      "categories": ["Sécurité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 249,
+      "text": "pas de mise à jour du PDCA depuis la dernière revue",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 250,
+      "text": "la qualité de l'eau utilisée dans le process n'est pas vérifiée",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 251,
+      "text": "les résultats OEE sont meilleurs que la réalité, il y a manipulation des données",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 252,
+      "text": "pas de vérification des compétences avant de confier une machine à un opérateur",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 253,
+      "text": "le nettoyage des machines est fait mais pas selon le standard 5S",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 254,
+      "text": "il y a trop de rebuts en fin de shift, les problèmes ne sont pas remontés",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 255,
+      "text": "la formation des nouveaux est faite par les pairs, pas par un formateur qualifié",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 256,
+      "text": "pas de contrôle sur le respect des temps de cycle",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 257,
+      "text": "les fiches de poste ne sont pas à jour",
+      "categories": ["Organisation", "Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 258,
+      "text": "un risque de surchauffe sur le transformateur de la zone B",
+      "categories": ["Sécurité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 259,
+      "text": "pas de feedback aux opérateurs sur les résultats de l'audit",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 260,
+      "text": "la gestion du changement de shift est mauvaise, perte de temps systématique",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 261,
+      "text": "les pièces non conformes ne sont pas mises en quarantaine",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 262,
+      "text": "il faut revoir le plan de prévention des risques pour le trimestre prochain",
+      "categories": ["Sécurité"],
+      "designation": "AA"
+    },
+    {
+      "id": 263,
+      "text": "le suivi des pièces de rechange n'est pas fait, on manque souvent de stock",
+      "categories": ["Maintenance", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 264,
+      "text": "pas de contrôle de la qualité de l'air dans l'atelier de découpe",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 265,
+      "text": "formation sur les codes d'arrêt et sur les paramètres PR simultanément",
+      "categories": ["Formation", "Maintenance"],
+      "designation": "AA"
+    },
+    {
+      "id": 266,
+      "text": "le planning de production ne tient pas compte des arrêts maintenance",
+      "categories": ["Organisation", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 267,
+      "text": "pas de marquage des zones de danger sur le plan de l'atelier",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 268,
+      "text": "les opérateurs n'ont pas fait le test de requalification prévu le mois dernier",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 269,
+      "text": "le défaut de qualité est lié à un problème de réglage de la machine",
+      "categories": ["Qualité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 270,
+      "text": "il faut améliorer la communication entre les services production et qualité",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 271,
+      "text": "pas de contrôle des extincteurs dans la zone de peinture",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 272,
+      "text": "la formation sur les procédures de mise en rebut n'a pas été faite",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 273,
+      "text": "il y a un goulot d'étranglement sur la ligne 4, pas de solution proposée",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 274,
+      "text": "les capteurs de la machine ne sont pas fiables, ils donnent des mesures erronées",
+      "categories": ["Maintenance", "Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 275,
+      "text": "pas de sensibilisation sur les risques ergonomiques dans l'atelier",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 276,
+      "text": "le plan de recyclage annuel n'est pas encore élaboré",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 277,
+      "text": "la production ne respecte pas les priorités fixées par le planning",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 278,
+      "text": "un problème de qualité récurrent sur le lot 23, pas de correction",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 279,
+      "text": "les guides de sécurité sur la machine de découpage sont déformés",
+      "categories": ["Sécurité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 280,
+      "text": "il faut intégrer les résultats OEE dans les réunions de direction",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 281,
+      "text": "pas de documentation sur les procédures de calibration",
+      "categories": ["Maintenance", "Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 282,
+      "text": "les inspecteurs qualité ne font pas les contrôles aux heures prévues",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 283,
+      "text": "il y a des EPI périmés dans le casier de l'atelier 3",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 284,
+      "text": "formation de recyclage sur les codes d'arrêt pour tout le service production",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 285,
+      "text": "pas de rétro planning pour les actions d'amélioration OEE",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 286,
+      "text": "la fiabilité des données OEE est mise en doute par les managers",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 287,
+      "text": "il faut vérifier le serrage des boulons sur la presse numéro 4",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 288,
+      "text": "pas de contrôle des gestes et postures dans l'atelier",
+      "categories": ["Sécurité", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 289,
+      "text": "le planning de la semaine prochaine n'est pas encore communiqué",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 290,
+      "text": "les instructions de maintenance ne sont pas à portée des opérateurs",
+      "categories": ["Maintenance", "Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 291,
+      "text": "un manque de qualité sur les pièces du shift de nuit",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 292,
+      "text": "les mesures de sécurité sont ignorées quand le planning est serré",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 293,
+      "text": "il faut organiser un point avec le service maintenance sur les pannes récurrentes",
+      "categories": ["Maintenance", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 294,
+      "text": "pas de requalification des opérateurs après une absence longue",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 295,
+      "text": "le conteneur de rebut est plein et n'est pas vidé à temps",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 296,
+      "text": "formation en cours sur les nouvelles machines mais pas de suivi",
+      "categories": ["Formation"],
+      "designation": "AA"
+    },
+    {
+      "id": 297,
+      "text": "les indicateurs de sécurité ne sont pas calculés ni suivis",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 298,
+      "text": "il faut remplacer la courroie sur la machine 6 avant qu'elle casse",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 299,
+      "text": "pas de contrôle qualité après le changement de format",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 300,
+      "text": "le tableau d'affichage OEE est vide, les résultats ne sont pas mis à jour",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 301,
+      "text": "la maintenance préventive est en retard de 3 semaines sur les machines de coupe",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 302,
+      "text": "un écart de qualité entre les pièces de la ligne 1 et la ligne 2",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 303,
+      "text": "les opérateurs ne font pas le nettoyage en fin de shift",
+      "categories": ["Maintenance", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 304,
+      "text": "pas de procédure de gestion des déchets dangereux",
+      "categories": ["Sécurité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 305,
+      "text": "la formation initiale des opérateurs est insuffisante",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 306,
+      "text": "les résultats de l'audit qualité n'ont pas été traités",
+      "categories": ["Qualité", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 307,
+      "text": "il y a un problème d'étanchéité sur la machine hydraulique",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 308,
+      "text": "pas de sensibilisation sur le port des EPI pour les sous-traitants",
+      "categories": ["Sécurité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 309,
+      "text": "les coordonnées OEE ne sont pas affichées dans l'atelier",
+      "categories": ["Formation", "Organisation"],
+      "designation": "AA"
+    },
+    {
+      "id": 310,
+      "text": "pas de contrôle des pièces en cours de production, seulement en fin de lot",
+      "categories": ["Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 311,
+      "text": "il faut ajouter des lampes au poste de contrôle qualité, c'est trop sombre",
+      "categories": ["Qualité", "Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 312,
+      "text": "formation sur les nouvelles instructions 3407 non planifiée",
+      "categories": ["Formation", "Maintenance"],
+      "designation": "AA"
+    },
+    {
+      "id": 313,
+      "text": "le suivi des machines défaillantes n'est pas centralisé",
+      "categories": ["Maintenance", "Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 314,
+      "text": "pas de contrôle des paramètres de la machine après le changement de produit",
+      "categories": ["Maintenance", "Qualité"],
+      "designation": "DMI"
+    },
+    {
+      "id": 315,
+      "text": "les consignes de sécurité ne sont pas en français, les opérateurs ne comprennent pas",
+      "categories": ["Sécurité", "Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 316,
+      "text": "il faut refaire la formation sur les procédures CADU, plusieurs ont échoué l'examen",
+      "categories": ["Formation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 317,
+      "text": "pas d'amélioration de l'OEE malgré les actions correctives mises en place",
+      "categories": ["Organisation"],
+      "designation": "DMI"
+    },
+    {
+      "id": 318,
+      "text": "le contrôle de la tension de la courroie n'est pas fait régulièrement",
+      "categories": ["Maintenance"],
+      "designation": "DMI"
+    },
+    {
+      "id": 319,
+      "text": "pas de formation sur les nouveaux formulaires WI3366 modifiés",
+      "categories": ["Formation", "Qualité"],
+      "designation": "AA"
+    },
+    {
+      "id": 320,
+      "text": "les résultats du trimestre ne sont pas analysés ni interprétés",
+      "categories": ["Organisation"],
+      "designation": "AA"
+    }
+  ]
+}

@@ -16,6 +16,7 @@ from app.models.category import Category
 from app.models.plant import Plant
 from app.models.service import Service
 from app.schemas.audit import AuditCreate, AuditUpdate, AuditResponse
+from app.schemas.reponse import ReponseBatchUpdate, ReponseResponse
 from app.utils.auth import get_current_active_user
 from app.websocket import manager
 
@@ -146,6 +147,60 @@ def update_audit(
     return audit
 
 
+@router.put("/{audit_id}/responses", response_model=List[ReponseResponse])
+def update_audit_responses(
+    audit_id: int,
+    data: ReponseBatchUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Mettre à jour en lot les réponses d'un audit (brouillon)."""
+    # 1. Vérifier existence audit
+    audit = db.query(Audit).filter(Audit.id == audit_id).first()
+    if not audit:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Audit {audit_id} not found"
+        )
+
+    # 2. Vérifier autorisation
+    if audit.auditeur_id != current_user.id and current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to update this audit",
+        )
+
+    # 3. Upsert réponses
+    saved_reponses = []
+    for reponse_data in data.responses:
+        # Chercher réponse existante
+        reponse = (
+            db.query(Reponse)
+            .filter(
+                Reponse.audit_id == audit_id,
+                Reponse.question_id == reponse_data.question_id,
+            )
+            .first()
+        )
+
+        if reponse:
+            # Update
+            for field, value in reponse_data.model_dump(exclude_unset=True).items():
+                setattr(reponse, field, value)
+            saved_reponses.append(reponse)
+        else:
+            # Create
+            new_reponse = Reponse(**reponse_data.model_dump())
+            db.add(new_reponse)
+            saved_reponses.append(new_reponse)
+
+    db.commit()
+    # Refresh is needed for returning responses
+    for r in saved_reponses:
+        db.refresh(r)
+
+    return saved_reponses
+
+
 @router.delete("/{audit_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_audit(
     audit_id: int,
@@ -227,7 +282,18 @@ async def finalize_audit(
     # ⚡ NOUVEAU : GÉNÉRATION AUTOMATIQUE ACTIONS NLP (SPRINT 4)
     nb_actions_generees = 0
     try:
+        # Pass project target percentage if available
+        target_percentage = (
+            audit.project_rel.target_percentage
+            if audit.project_rel and audit.project_rel.target_percentage
+            else Decimal("0.85")
+        )
+
+        # In a real system, you might pass target_percentage to _generate_nlp_actions
+        # or use it to filter/prioritize actions.
+        # For now, we continue generating all qualified actions.
         nb_actions_generees = _generate_nlp_actions(audit_id, db)
+
         audit.nb_actions_generees = nb_actions_generees
         db.commit()
     except Exception as e:
@@ -360,6 +426,12 @@ def _generate_nlp_actions(audit_id: int, db: Session) -> int:
     audit = db.query(Audit).filter(Audit.id == audit_id).first()
     if not audit:
         return 0
+
+    # 🛑 SUPPRIMER LES ACTIONS IA EXISTANTES POUR CET AUDIT (Éviter doublons)
+    db.query(ActionCorrective).filter(
+        ActionCorrective.audit_id == audit_id, ActionCorrective.source == "ai_nlp"
+    ).delete()
+    db.commit()
 
     # Récupérer toutes les réponses avec commentaires
     reponses = (

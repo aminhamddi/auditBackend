@@ -30,9 +30,17 @@ class ReponseCreate(BaseModel):
 
         # Si pas NA, note doit être fournie
         if not is_na and note is None:
-            raise ValueError("Note is required when is_na is False")
+            # Pour auto-save, on peut permettre note=None temporairement
+            # raise ValueError("Note is required when is_na is False")
+            pass
 
         return self
+
+
+class ReponseBatchUpdate(BaseModel):
+    """Schéma update batch réponses."""
+
+    responses: List[ReponseCreate]
 
 
 class ReponseUpdate(BaseModel):

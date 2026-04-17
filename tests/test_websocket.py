@@ -1,5 +1,4 @@
-import pytest
-import json
+import asyncio
 from fastapi.testclient import TestClient
 from app.main import app
 from app.websocket import manager
@@ -18,8 +17,7 @@ def test_websocket_connection():
         assert data["type"] == "PONG"
 
 
-@pytest.mark.asyncio
-async def test_audit_finalized_broadcast():
+def test_audit_finalized_broadcast():
     """Test broadcast audit finalisé."""
     client = TestClient(app)
 
@@ -30,7 +28,7 @@ async def test_audit_finalized_broadcast():
             "data": {"audit_id": 123, "score": 85.5, "plant": "PlantA"},
         }
 
-        await manager.broadcast_to_plant(test_data, "PlantA")
+        asyncio.run(manager.broadcast_to_plant(test_data, "PlantA"))
 
         # Recevoir le message
         received = websocket.receive_json()

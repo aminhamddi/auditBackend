@@ -1,5 +1,6 @@
 """Tests authentification."""
 from fastapi.testclient import TestClient
+from uuid import uuid4
 from app.main import app
 
 client = TestClient(app)
@@ -7,8 +8,9 @@ client = TestClient(app)
 
 def test_register_user():
     """Test création utilisateur."""
+    email = f"test-{uuid4().hex[:8]}@example.com"
     response = client.post("/api/auth/register", json={
-        "email": "test@example.com",
+        "email": email,
         "password": "test123",
         "nom": "Test User",
         "role": "auditeur",
@@ -16,15 +18,16 @@ def test_register_user():
     })
     assert response.status_code == 201
     data = response.json()
-    assert data["email"] == "test@example.com"
+    assert data["email"] == email
     assert "password" not in data
 
 
 def test_login_success():
     """Test login avec credentials corrects."""
+    email = f"login-{uuid4().hex[:8]}@example.com"
     # D'abord créer un utilisateur
     client.post("/api/auth/register", json={
-        "email": "login@example.com",
+        "email": email,
         "password": "test123",
         "nom": "Login Test",
         "role": "auditeur",
@@ -33,7 +36,7 @@ def test_login_success():
     
     # Tenter login
     response = client.post("/api/auth/login", json={
-        "email": "login@example.com",
+        "email": email,
         "password": "test123"
     })
     assert response.status_code == 200
@@ -44,8 +47,17 @@ def test_login_success():
 
 def test_login_wrong_password():
     """Test login avec mauvais mot de passe."""
+    email = f"wrong-pass-{uuid4().hex[:8]}@example.com"
+    client.post("/api/auth/register", json={
+        "email": email,
+        "password": "test123",
+        "nom": "Wrong Password Test",
+        "role": "auditeur",
+        "plant": "Sousse"
+    })
+
     response = client.post("/api/auth/login", json={
-        "email": "login@example.com",
+        "email": email,
         "password": "wrongpassword"
     })
     assert response.status_code == 401

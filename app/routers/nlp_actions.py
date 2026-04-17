@@ -203,7 +203,9 @@ def generate_actions_for_audit(
                 "type": action.type,
                 "priorite": action.priorite,
                 "designation": action.designation,
-                "confiance": float(action.ai_confidence) if action.ai_confidence else 0.0,
+                "confiance": float(action.ai_confidence)
+                if action.ai_confidence
+                else 0.0,
             }
             for action in all_actions
         ],
@@ -261,10 +263,10 @@ def get_generated_actions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Récupérer toutes les actions générées par NLP pour un audit.
+    """Récupérer toutes les actions (NLP + manuelles) pour un audit.
 
-    Permet de consulter les actions qui ont été générées automatiquement
-    par le système NLP lors de la finalisation de l'audit.
+    Permet de consulter les actions associées à un audit,
+    qu'elles soient générées par NLP ou créées manuellement.
 
     Args:
         audit_id: ID de l'audit
@@ -272,7 +274,7 @@ def get_generated_actions(
         current_user: Utilisateur authentifié
 
     Returns:
-        Liste des actions générées par IA
+        Liste des actions de l'audit
 
     Example:
         GET /api/nlp/actions/123
@@ -292,12 +294,7 @@ def get_generated_actions(
         ]
     """
     actions = (
-        db.query(ActionCorrective)
-        .filter(
-            ActionCorrective.audit_id == audit_id,
-            ActionCorrective.source == "ai_nlp",
-        )
-        .all()
+        db.query(ActionCorrective).filter(ActionCorrective.audit_id == audit_id).all()
     )
 
     return [
@@ -337,12 +334,7 @@ def get_actions_by_type(
         Dict avec actions groupées par type
     """
     actions = (
-        db.query(ActionCorrective)
-        .filter(
-            ActionCorrective.audit_id == audit_id,
-            ActionCorrective.source == "ai_nlp",
-        )
-        .all()
+        db.query(ActionCorrective).filter(ActionCorrective.audit_id == audit_id).all()
     )
 
     # Grouper par type

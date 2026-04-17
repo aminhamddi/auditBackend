@@ -774,6 +774,8 @@ def get_all_actions_list(
     statut: str = Query(None, description="Filtrer par statut"),
     type: str = Query(None, description="Filtrer par type"),
     priorite: str = Query(None, description="Filtrer par priorite"),
+    audit_id: int = Query(None, description="Filtrer par audit ID"),
+    source: str = Query(None, description="Filtrer par source (ai_nlp, manual)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ):
@@ -801,6 +803,10 @@ def get_all_actions_list(
         query = query.filter(ActionCorrective.type == type)
     if priorite:
         query = query.filter(ActionCorrective.priorite == priorite)
+    if audit_id:
+        query = query.filter(ActionCorrective.audit_id == audit_id)
+    if source:
+        query = query.filter(ActionCorrective.source == source)
 
     results = (
         query.order_by(ActionCorrective.created_at.desc())
@@ -844,10 +850,7 @@ def get_actions_filters(
 
     # Return ALL plants so the filter always has options
     plant_rows = (
-        db.query(Plant.id, Plant.nom)
-        .filter(Plant.actif)
-        .order_by(Plant.nom)
-        .all()
+        db.query(Plant.id, Plant.nom).filter(Plant.actif).order_by(Plant.nom).all()
     )
 
     # Return ALL auditeurs (users who have created at least one audit)

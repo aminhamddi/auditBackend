@@ -3,7 +3,7 @@
 Évalue le F1-score sur les données synthétiques et originales :
 1. Rule-Based seul
 2. Sklearn seul
-3. Hybrid Ensemble (Rule-Based 40% + Sklearn 60%)
+3. Hybrid Ensemble (config runtime)
 
 Usage:
     python -m scripts.test_nlp_performance
@@ -136,6 +136,8 @@ def evaluate_hybrid(texts, y_true):
 
 
 def main():
+    from app.config import settings
+
     print("=" * 60)
     print("TEST DE PERFORMANCE NLP")
     print("=" * 60)
@@ -163,7 +165,10 @@ def main():
         )
 
     # 3. Hybrid ensemble
-    print("--- 3. Hybrid Ensemble (Rule-Based 40% + Sklearn 60%) ---")
+    print(
+        f"--- 3. Hybrid Ensemble (Rule-Based {settings.NLP_RULE_WEIGHT:.0%} + "
+        f"Sklearn {settings.NLP_ML_WEIGHT:.0%}, seuil {settings.NLP_SK_THRESHOLD}) ---"
+    )
     f1_hy, y_pred_hy, ml_count = evaluate_hybrid(texts, y_true)
     print(f"  F1-macro: {f1_hy:.4f}")
     print(f"  ML utilisé: {ml_count}/{len(texts)} ({ml_count / len(texts) * 100:.1f}%)")

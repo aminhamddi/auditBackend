@@ -9,7 +9,7 @@ Inférence: < 1 ms par commentaire.
 
 import os
 import pickle
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 # Flags de disponibilité
 SKLEARN_AVAILABLE = False
@@ -52,7 +52,13 @@ class SklearnClassifier:
     def __init__(self):
         self.available = SKLEARN_AVAILABLE
 
-    def predict(self, text: str, threshold: float = 0.3) -> Optional[Dict]:
+    def predict(
+        self,
+        text: str,
+        threshold: float = 0.55,
+        force_best: bool = True,
+        max_categories: int = 2,
+    ) -> Optional[Dict]:
         """Prédire les catégories d'un texte.
 
         Args:
@@ -83,20 +89,25 @@ class SklearnClassifier:
                     categories.append(label)
                     confiances[label] = round(float(prob), 3)
 
-            # Prendre au moins la meilleure catégorie
-            if not categories:
+            # Prendre au moins la meilleure catégorie si demandé
+            if not categories and force_best:
                 max_idx = int(np.argmax(probas_norm))
                 max_label = _mlb.classes_[max_idx]
                 categories = [max_label]
                 confiances = {max_label: round(float(probas_norm[max_idx]), 3)}
 
-            # Top 2
-            if len(categories) > 2:
+            # Limiter le nombre de catégories
+            if len(categories) > max_categories:
                 sorted_cats = sorted(
                     confiances.items(), key=lambda x: x[1], reverse=True
-                )[:2]
+                )[:max_categories]
                 categories = [c for c, _ in sorted_cats]
                 confiances = {c: s for c, s in sorted_cats}
+
+            all_confiances = {
+                _mlb.classes_[i]: round(float(probas_norm[i]), 3)
+                for i in range(len(_mlb.classes_))
+            }
 
             global_confidence = (
                 sum(confiances.values()) / len(confiances) if confiances else 0.0
@@ -105,6 +116,7 @@ class SklearnClassifier:
             return {
                 "categories": categories,
                 "confiances": confiances,
+                "all_confiances": all_confiances,
                 "confiance": round(global_confidence, 2),
             }
 

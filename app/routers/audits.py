@@ -2,7 +2,6 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy.sql import func
 from typing import List, Optional
 from datetime import datetime
 from decimal import Decimal
@@ -14,11 +13,11 @@ from app.models.question import Question
 from app.models.gravite import Gravite
 from app.models.category import Category
 from app.models.plant import Plant
-from app.models.service import Service
 from app.schemas.audit import AuditCreate, AuditUpdate, AuditResponse
 from app.schemas.reponse import ReponseBatchUpdate, ReponseResponse
 from app.utils.auth import get_current_active_user
 from app.websocket import manager
+from app.services.nlp_actions_service import generate_nlp_actions_for_audit
 
 
 router = APIRouter(prefix="/api/audits", tags=["Audits"])
@@ -279,22 +278,14 @@ async def finalize_audit(
 
     db.commit()
 
-    # ⚡ NOUVEAU : GÉNÉRATION AUTOMATIQUE ACTIONS NLP (SPRINT 4)
+    # Generation automatique actions NLP (idempotente, finalize-only)
     nb_actions_generees = 0
     try:
-        # Pass project target percentage if available
-        target_percentage = (
-            audit.project_rel.target_percentage
-            if audit.project_rel and audit.project_rel.target_percentage
-            else Decimal("0.85")
+        generation_summary = generate_nlp_actions_for_audit(
+            audit_id, db, trigger="finalize", allow_regeneration=False
         )
-
-        # In a real system, you might pass target_percentage to _generate_nlp_actions
-        # or use it to filter/prioritize actions.
-        # For now, we continue generating all qualified actions.
-        nb_actions_generees = _generate_nlp_actions(audit_id, db)
-
-        audit.nb_actions_generees = nb_actions_generees
+        nb_actions_generees = generation_summary["total_actions"]
+        audit.nb_actions_generees = generation_summary["total_actions"]
         db.commit()
     except Exception as e:
         # Ne pas bloquer la finalisation si NLP échoue
@@ -402,107 +393,8 @@ def _calculate_scores(reponses):
 
 
 def _generate_nlp_actions(audit_id: int, db: Session) -> int:
-    """Générer actions correctives via NLP (SPRINT 4).
-
-    Cette fonction :
-    1. Récupère tous les commentaires de l'audit
-    2. Analyse chaque commentaire avec NLP (sentiment, classification)
-    3. Génère des actions correctives automatiquement
-    4. Sauvegarde en base de données
-
-    Returns:
-        int: Nombre d'actions générées
-    """
-    # Import des services NLP (Sprint 4)
-    try:
-        from app.services.nlp_service import nlp_service
-        from app.services.action_templates import action_templates
-        from app.models.action_corrective import ActionCorrective
-    except ImportError:
-        print("Services NLP non disponibles (normal si Sprint 3)")
-        return 0
-
-    # Récupérer l'audit
-    audit = db.query(Audit).filter(Audit.id == audit_id).first()
-    if not audit:
-        return 0
-
-    # 🛑 SUPPRIMER LES ACTIONS IA EXISTANTES POUR CET AUDIT (Éviter doublons)
-    db.query(ActionCorrective).filter(
-        ActionCorrective.audit_id == audit_id, ActionCorrective.source == "ai_nlp"
-    ).delete()
-    db.commit()
-
-    # Récupérer toutes les réponses avec commentaires
-    reponses = (
-        db.query(Reponse)
-        .filter(
-            Reponse.audit_id == audit_id,
-            Reponse.commentaire.isnot(None),
-            Reponse.commentaire != "",
-        )
-        .all()
+    """Wrapper de compatibilité vers le service canonique NLP."""
+    summary = generate_nlp_actions_for_audit(
+        audit_id, db, trigger="finalize", allow_regeneration=False
     )
-
-    if not reponses:
-        print(f"Aucun commentaire à analyser pour audit {audit_id}")
-        return 0
-
-    print(f"Analyse NLP de {len(reponses)} commentaires...")
-
-    actions_generees = 0
-
-    for reponse in reponses:
-        try:
-            # Analyse NLP du commentaire
-            nlp_result = nlp_service.analyze(reponse.commentaire)
-
-            if not nlp_result:
-                continue
-
-            # Contexte pour génération d'actions
-            service_name = audit.service.nom if audit.service else "production"
-            plant_name = audit.plant_rel.nom if audit.plant_rel else "usine"
-            context = {
-                "machine": "équipement",
-                "service": service_name,
-                "zone": plant_name,
-                "probleme": nlp_result.get("text_clean", "")[:100],
-            }
-
-            # Générer actions via templates
-            actions = action_templates.generate_actions(nlp_result, context)
-
-            # Créer actions en base de données
-            for action_data in actions:
-                action = ActionCorrective(
-                    audit_id=audit.id,
-                    reponse_id=reponse.id,
-                    titre=action_data["titre"],
-                    description=action_data["description"],
-                    type=action_data["type"],
-                    priorite=action_data["priorite"],
-                    responsable=action_data["responsable"],
-                    designation=action_data["designation"],
-                    source="ai_nlp",
-                    ai_confidence=action_data["confiance"],
-                    statut="ouverte",
-                )
-
-                db.add(action)
-                actions_generees += 1
-
-                print(
-                    f"Action créée: {action.titre} ({action.type}, {action.priorite})"
-                )
-
-        except Exception as e:
-            print(f"Erreur analyse commentaire '{reponse.commentaire[:50]}...': {e}")
-            continue
-
-    # Commit toutes les actions
-    if actions_generees > 0:
-        db.commit()
-        print(f"{actions_generees} actions correctives générées automatiquement!")
-
-    return actions_generees
+    return summary["total_actions"]

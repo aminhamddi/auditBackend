@@ -1,7 +1,7 @@
 """Schémas Pydantic pour Reponse."""
 
 from pydantic import BaseModel, field_validator, model_validator
-from typing import Optional, List
+from typing import Optional, List, Dict
 from datetime import datetime
 
 
@@ -68,6 +68,7 @@ class ReponseResponse(BaseModel):
     designation: Optional[str]
     commentaire: Optional[str]
     photos: Optional[List[str]] = []
+    ai_nlp_result: Optional[Dict]
     created_at: datetime
 
     @field_validator("photos", mode="before")

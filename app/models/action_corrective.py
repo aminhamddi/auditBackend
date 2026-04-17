@@ -1,6 +1,16 @@
 """Modèle Action Corrective pour Sprint 4 NLP."""
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, DECIMAL
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    DateTime,
+    ForeignKey,
+    DECIMAL,
+    Index,
+    text,
+)
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -61,6 +71,7 @@ class ActionCorrective(Base):
         String(20), default="manual", index=True
     )  # manual, ai_nlp, ai_yolo, ai_ml
     ai_confidence = Column(DECIMAL(3, 2), nullable=True)  # Confiance IA (0.00 - 1.00)
+    ai_identity_key = Column(String(64), nullable=True, index=True)
 
     # ===== DATES =====
     date_echeance = Column(DateTime(timezone=True), nullable=True)
@@ -71,6 +82,15 @@ class ActionCorrective(Base):
     # ===== RELATIONS =====
     audit = relationship("Audit")
     reponse = relationship("Reponse")
+
+    __table_args__ = (
+        Index(
+            "uq_actions_ai_identity_nlp",
+            "ai_identity_key",
+            unique=True,
+            postgresql_where=text("source = 'ai_nlp' AND ai_identity_key IS NOT NULL"),
+        ),
+    )
 
     def __repr__(self):
         return f"<ActionCorrective {self.id} - {self.titre[:30]}... ({self.source})>"

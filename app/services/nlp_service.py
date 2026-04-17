@@ -2,7 +2,7 @@
 
 Ce service analyse les commentaires textuels pour :
 - Extraire les mots-clés (spaCy lemmatization + PhraseMatcher)
-- Analyser le sentiment (CamemBERT français)
+- Analyser le sentiment (transformer multilingual BERT)
 - Classifier le type de problème (5 catégories)
 - Suggérer la désignation (AA/DMI/DMA)
 - Suggérer le responsable selon la catégorie
@@ -17,6 +17,7 @@ import spacy
 from spacy.matcher import PhraseMatcher
 from typing import List, Dict, Optional, Tuple
 import re
+from app.config import settings
 
 # Flag de disponibilité du modèle transformer français
 NLP_AVAILABLE = False
@@ -71,6 +72,13 @@ class NLPService:
             self.nlp = spacy.load("fr_core_news_md")
         except OSError:
             self.nlp = None
+
+        # Configuration de l'ensemble hybride (centralisée)
+        self.sk_threshold = settings.NLP_SK_THRESHOLD
+        self.rule_weight = settings.NLP_RULE_WEIGHT
+        self.ml_weight = settings.NLP_ML_WEIGHT
+        self.agreement_bonus = settings.NLP_AGREEMENT_BONUS
+        self.max_categories = settings.NLP_MAX_CATEGORIES
 
         # Mots de négation
         self.negation_words = {
@@ -922,10 +930,8 @@ class NLPService:
         self,
         rule_categories: List[str],
         ml_result: Optional[Dict],
-        rule_weight: float = 0.2,
-        ml_weight: float = 0.8,
     ) -> Tuple[List[str], float, bool]:
-        """Fusionner les résultats rule-based et CamemBERT par vote pondéré.
+        """Fusionner les résultats rule-based et sklearn par vote pondéré.
 
         Logique d'ensemble :
         - Chaque système vote pour ses catégories
@@ -934,19 +940,16 @@ class NLPService:
 
         Args:
             rule_categories: Catégories du système rule-based
-            ml_result: Résultat du classifieur CamemBERT (ou None)
-            rule_weight: Poids du système rule-based (0-1)
-            ml_weight: Poids du système ML (0-1)
+            ml_result: Résultat du classifieur sklearn (ou None)
 
         Returns:
             Tuple (categories, confidence, ml_used)
         """
         # Si ML n'est pas disponible, utiliser uniquement rule-based
-        if not ml_result or not ml_result.get("categories"):
+        if not ml_result:
             return rule_categories, 0.0, False
 
-        ml_categories = ml_result["categories"]
-        ml_confiances = ml_result.get("confiances", {})
+        ml_confiances = ml_result.get("all_confiances", ml_result.get("confiances", {}))
 
         # Scoring par vote pondéré
         category_scores = {}
@@ -954,28 +957,31 @@ class NLPService:
         # Votes rule-based
         for i, cat in enumerate(rule_categories):
             # Premier résultat pèse plus que le second
-            weight = rule_weight * (1.0 if i == 0 else 0.7)
+            weight = self.rule_weight * (1.0 if i == 0 else 0.7)
             category_scores[cat] = category_scores.get(cat, 0) + weight
 
-        # Votes ML (pondérés par la confiance du modèle)
-        for cat in ml_categories:
-            ml_conf = ml_confiances.get(cat, 0.5)
-            weight = ml_weight * ml_conf
+        # Votes ML (pondérés par la confiance du modèle, avec seuil explicite)
+        ml_categories = []
+        for cat, ml_conf in ml_confiances.items():
+            if float(ml_conf) < self.sk_threshold:
+                continue
+            ml_categories.append(cat)
+            weight = self.ml_weight * float(ml_conf)
             category_scores[cat] = category_scores.get(cat, 0) + weight
 
         # Bonus d'accord: quand les deux systèmes donnent la même catégorie
-        agreement_bonus = 0.1
+        agreement_bonus = self.agreement_bonus
         for cat in rule_categories:
             if cat in ml_categories:
                 category_scores[cat] += agreement_bonus
 
-        # Trier et retourner top 2 (filtrés par seuil de confiance)
-        sorted_cats = sorted(category_scores.items(), key=lambda x: x[1], reverse=True)
+        # Trier de façon déterministe et retourner top N
+        sorted_cats = sorted(category_scores.items(), key=lambda x: (-x[1], x[0]))
         final_categories = [cat for cat, score in sorted_cats if score >= 0.55]
         if not final_categories and sorted_cats:
             # Fallback: prendre au moins le meilleur si rien ne dépasse le seuil
             final_categories = [sorted_cats[0][0]]
-        final_categories = final_categories[:2]
+        final_categories = final_categories[: self.max_categories]
 
         # Confiance de l'ensemble
         if sorted_cats:
@@ -983,18 +989,18 @@ class NLPService:
         else:
             ensemble_confidence = 0.0
 
-        return final_categories, ensemble_confidence, True
+        return final_categories, ensemble_confidence, bool(ml_result)
 
     def analyze(self, text: str) -> Optional[Dict]:
         """Analyse NLP complète d'un commentaire (pipeline hybride).
 
-        Pipeline hybride Rule-based + CamemBERT :
+        Pipeline hybride Rule-based + sklearn :
         1. Prétraitement du texte
         2. Extraction keywords (spaCy lemmatization)
-        3. Analyse sentiment (CamemBERT sentiment)
+        3. Analyse sentiment (transformer sentiment)
         4. Classification rule-based (weighted keyword scoring)
-        5. Classification CamemBERT (fine-tuné, si disponible)
-        6. Fusion ensemble (vote pondéré rule-based 0.4 + ML 0.6)
+        5. Classification sklearn (si disponible)
+        6. Fusion ensemble (vote pondéré rule-based + ML configurables)
         7. Suggestion désignation
         8. Suggestion responsable
         9. Calcul confiance dynamique
@@ -1028,21 +1034,21 @@ class NLPService:
                 from app.services.sklearn_classifier import sklearn_classifier
 
                 if sklearn_classifier.is_available():
-                    ml_result = sklearn_classifier.predict(text)
+                    ml_result = sklearn_classifier.predict(
+                        text,
+                        threshold=self.sk_threshold,
+                        force_best=True,
+                        max_categories=self.max_categories,
+                    )
+                    ml_used = ml_result is not None
             except Exception:
                 pass  # Continue sans ML
 
             # 6. Fusion ensemble
             if ml_result:
                 categories, ensemble_conf, ml_used = self._ensemble_categories(
-                    rule_categories, ml_result, rule_weight=0.2, ml_weight=0.8
+                    rule_categories, ml_result
                 )
-                # Appliquer threshold ici si nécessaire
-                # Dans _ensemble_categories, on n'utilise pas threshold explicitement
-                # mais le score est calculé par somme pondérée.
-                # Pour filtrer par threshold, il faudrait filtrer `categories`
-                # ici basé sur ensemble_conf ou sur scores.
-                # Pour l'instant, on se contente des poids.
             else:
                 categories = rule_categories
                 ensemble_conf = 0.0

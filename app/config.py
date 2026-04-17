@@ -3,7 +3,6 @@
 import sys
 from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Optional
 
 
 class Settings(BaseSettings):
@@ -28,6 +27,13 @@ class Settings(BaseSettings):
     APP_NAME: str = Field(default="OEE Audit API", alias="APP_NAME")
     DEBUG: bool = Field(default=False, alias="DEBUG")
     ENVIRONMENT: str = Field(default="development", alias="ENVIRONMENT")
+
+    # NLP Ensemble
+    NLP_SK_THRESHOLD: float = Field(default=0.55, alias="NLP_SK_THRESHOLD")
+    NLP_RULE_WEIGHT: float = Field(default=0.2, alias="NLP_RULE_WEIGHT")
+    NLP_ML_WEIGHT: float = Field(default=0.8, alias="NLP_ML_WEIGHT")
+    NLP_AGREEMENT_BONUS: float = Field(default=0.1, alias="NLP_AGREEMENT_BONUS")
+    NLP_MAX_CATEGORIES: int = Field(default=2, alias="NLP_MAX_CATEGORIES")
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"

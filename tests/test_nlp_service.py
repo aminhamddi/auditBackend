@@ -111,6 +111,7 @@ def test_analyze_complete():
     assert "designation" in result
     assert "responsable" in result
     assert "confiance" in result
+    assert "ml_used" in result
     assert 0 <= result["confiance"] <= 1
 
 
@@ -124,3 +125,36 @@ def test_analyze_empty_text():
     """Test texte vide."""
     result = nlp_service.analyze("")
     assert result is None
+
+
+def test_ensemble_applies_ml_threshold():
+    """Le vote ML ne doit compter que pour les scores >= seuil configuré."""
+    rule_categories = ["Maintenance"]
+    ml_result = {
+        "all_confiances": {"Maintenance": 0.50, "Qualité": 0.90},
+        "confiance": 0.90,
+    }
+
+    categories, _, ml_used = nlp_service._ensemble_categories(rule_categories, ml_result)
+
+    assert ml_used is True
+    assert "Qualité" in categories
+
+
+def test_ensemble_fallback_to_rule_when_no_ml_vote():
+    """Si aucun score ML ne passe le seuil, fallback rule-based."""
+    rule_categories = ["Formation"]
+    ml_result = {
+        "all_confiances": {
+            "Maintenance": 0.30,
+            "Qualité": 0.32,
+            "Sécurité": 0.40,
+            "Formation": 0.41,
+            "Organisation": 0.35,
+        },
+        "confiance": 0.41,
+    }
+
+    categories, _, _ = nlp_service._ensemble_categories(rule_categories, ml_result)
+
+    assert categories[0] == "Formation"

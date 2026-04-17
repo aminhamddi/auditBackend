@@ -20,6 +20,7 @@ from app.models.user import User
 from app.utils.auth import get_current_active_user
 from app.services.nlp_service import nlp_service
 from app.services.action_templates import action_templates
+from app.services.action_state_service import apply_action_transition
 
 
 router = APIRouter(prefix="/api/nlp", tags=["NLP"])
@@ -44,6 +45,8 @@ class CommentAnalysisResponse(BaseModel):
     categories: List[str]
     designation: str
     responsable: str
+    confiance: float
+    ml_used: bool
 
 
 class ActionGenerationResponse(BaseModel):
@@ -70,6 +73,8 @@ class ActionResponse(BaseModel):
     source: str
     ai_confidence: Optional[float]
     statut: str
+    created_at: Optional[str]
+    updated_at: Optional[str]
 
     class Config:
         from_attributes = True
@@ -140,18 +145,11 @@ def generate_actions_for_audit(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Générer actions correctives pour un audit (NLP automatique).
+    """[DEPRECATED] Génération d'actions manuelle via endpoint NLP.
 
-    Analyse tous les commentaires de l'audit et génère automatiquement
-    des actions correctives pertinentes.
-
-    Workflow:
-    1. Récupérer l'audit
-    2. Récupérer toutes les réponses avec commentaires
-    3. Analyser chaque commentaire avec NLP
-    4. Générer actions via templates
-    5. Sauvegarder en base de données
-    6. Retourner résumé
+    Le flux officiel est désormais:
+    - finaliser l'audit via /api/audits/{audit_id}/finalize
+    - la génération NLP se fait une seule fois de manière idempotente
 
     Args:
         audit_id: ID de l'audit
@@ -173,87 +171,42 @@ def generate_actions_for_audit(
             detail=f"Audit {audit_id} non trouvé",
         )
 
-    # Récupérer réponses avec commentaires
-    reponses = (
+    commentaires_analysed = (
         db.query(Reponse)
         .filter(
             Reponse.audit_id == audit_id,
             Reponse.commentaire.isnot(None),
             Reponse.commentaire != "",
         )
+        .count()
+    )
+    all_actions = (
+        db.query(ActionCorrective)
+        .filter(
+            ActionCorrective.audit_id == audit_id,
+            ActionCorrective.source == "ai_nlp",
+        )
         .all()
     )
 
-    if not reponses:
-        return ActionGenerationResponse(
-            message="Aucun commentaire à analyser",
-            audit_id=audit_id,
-            commentaires_analysed=0,
-            actions_generated=0,
-            actions=[],
-        )
-
-    # Analyser commentaires et générer actions
-    all_actions = []
-    commentaires_analysed = 0
-
-    for reponse in reponses:
-        try:
-            # Analyse NLP
-            nlp_result = nlp_service.analyze(reponse.commentaire)
-
-            if not nlp_result:
-                continue
-
-            commentaires_analysed += 1
-
-            # Contexte pour templates
-            context = {
-                "machine": "équipement",
-                "service": audit.service.nom if audit.service else "production",
-                "zone": audit.plant_rel.nom if audit.plant_rel else "atelier",
-                "probleme": nlp_result.get("text_clean", "")[:100],
-            }
-
-            # Générer actions
-            actions = action_templates.generate_actions(nlp_result, context)
-
-            # Créer en base de données
-            for action_data in actions:
-                action = ActionCorrective(
-                    audit_id=audit.id,
-                    reponse_id=reponse.id,
-                    titre=action_data["titre"],
-                    description=action_data["description"],
-                    type=action_data["type"],
-                    priorite=action_data["priorite"],
-                    responsable=action_data["responsable"],
-                    designation=action_data["designation"],
-                    source="ai_nlp",
-                    ai_confidence=action_data["confiance"],
-                    statut="ouverte",
-                )
-
-                db.add(action)
-                all_actions.append(action_data)
-
-        except Exception as e:
-            print(f"Erreur analyse commentaire: {e}")
-            continue
-
-    # Commit en base
-    db.commit()
-
-    # Mettre à jour compteur audit
-    audit.nb_actions_generees = len(all_actions)
-    db.commit()
-
     return ActionGenerationResponse(
-        message="Actions générées avec succès",
+        message=(
+            "Endpoint déprécié: la génération NLP est désormais déclenchée à la finalisation d'audit."
+        ),
         audit_id=audit_id,
         commentaires_analysed=commentaires_analysed,
-        actions_generated=len(all_actions),
-        actions=all_actions,
+        actions_generated=0,
+        actions=[
+            {
+                "id": action.id,
+                "titre": action.titre,
+                "type": action.type,
+                "priorite": action.priorite,
+                "designation": action.designation,
+                "confiance": float(action.ai_confidence) if action.ai_confidence else 0.0,
+            }
+            for action in all_actions
+        ],
     )
 
 
@@ -347,7 +300,24 @@ def get_generated_actions(
         .all()
     )
 
-    return actions
+    return [
+        ActionResponse(
+            id=action.id,
+            audit_id=action.audit_id,
+            titre=action.titre,
+            description=action.description,
+            type=action.type,
+            priorite=action.priorite,
+            responsable=action.responsable,
+            designation=action.designation,
+            source=action.source,
+            ai_confidence=float(action.ai_confidence) if action.ai_confidence else None,
+            statut=action.statut,
+            created_at=action.created_at.isoformat() if action.created_at else None,
+            updated_at=action.updated_at.isoformat() if action.updated_at else None,
+        )
+        for action in actions
+    ]
 
 
 @router.get("/actions/{audit_id}/by-type")
@@ -563,8 +533,13 @@ def delete_action(
             detail="Seules les actions générées par IA peuvent être supprimées via cette route",
         )
 
-    # Soft delete : marquer comme rejetée
-    action.statut = "rejetee"
+    ok, error = apply_action_transition(action, "reject")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error,
+        )
+
     db.commit()
 
     return {
@@ -599,8 +574,13 @@ def accept_action(
             detail=f"Action {action_id} non trouvée",
         )
 
-    # Marquer comme en cours
-    action.statut = "en_cours"
+    ok, error = apply_action_transition(action, "accept")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error,
+        )
+
     db.commit()
 
     return {

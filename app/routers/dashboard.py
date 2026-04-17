@@ -7,7 +7,7 @@ NOUVEAUX ENDPOINTS :
 3. GET /api/nlp/actions/all - Toutes les actions NLP (ActionsPage)
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import datetime, date
@@ -24,6 +24,7 @@ from app.models.gravite import Gravite
 from app.models.plant import Plant
 from app.models.project import Project
 from app.utils.auth import get_current_active_user
+from app.services.action_state_service import apply_action_transition
 from sqlalchemy import distinct
 
 # Cache dashboard data for 60 seconds
@@ -844,7 +845,7 @@ def get_actions_filters(
     # Return ALL plants so the filter always has options
     plant_rows = (
         db.query(Plant.id, Plant.nom)
-        .filter(Plant.actif == True)
+        .filter(Plant.actif)
         .order_by(Plant.nom)
         .all()
     )
@@ -853,7 +854,7 @@ def get_actions_filters(
     auditeur_rows = (
         db.query(User.id, User.nom)
         .join(Audit, Audit.auditeur_id == User.id)
-        .filter(User.actif == True)
+        .filter(User.actif)
         .distinct()
         .order_by(User.nom)
         .all()
@@ -878,14 +879,17 @@ def accept_action(
 
     action = db.query(ActionCorrective).filter(ActionCorrective.id == action_id).first()
     if not action:
-        raise HTTPException(status_code=404, detail="Action not found")
-
-    if action.statut not in ("ouverte",):
         raise HTTPException(
-            status_code=400, detail="Seules les actions ouvertes peuvent etre acceptees"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Action not found"
         )
 
-    action.statut = "en_cours"
+    ok, error = apply_action_transition(action, "accept")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error,
+        )
+
     db.commit()
     db.refresh(action)
     return {"message": "Action acceptee", "id": action.id, "statut": action.statut}
@@ -902,14 +906,17 @@ def close_action(
 
     action = db.query(ActionCorrective).filter(ActionCorrective.id == action_id).first()
     if not action:
-        raise HTTPException(status_code=404, detail="Action not found")
-
-    if action.statut != "en_cours":
         raise HTTPException(
-            status_code=400, detail="Seules les actions en cours peuvent etre cloturees"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Action not found"
         )
 
-    action.statut = "fermee"
+    ok, error = apply_action_transition(action, "close")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error,
+        )
+
     db.commit()
     db.refresh(action)
     return {"message": "Action cloturee", "id": action.id, "statut": action.statut}
@@ -926,14 +933,17 @@ def reject_action(
 
     action = db.query(ActionCorrective).filter(ActionCorrective.id == action_id).first()
     if not action:
-        raise HTTPException(status_code=404, detail="Action not found")
-
-    if action.statut == "fermee":
         raise HTTPException(
-            status_code=400, detail="Impossible de rejeter une action cloturee"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Action not found"
         )
 
-    action.statut = "rejetee"
+    ok, error = apply_action_transition(action, "reject")
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error,
+        )
+
     db.commit()
     db.refresh(action)
     return {"message": "Action rejetee", "id": action.id, "statut": action.statut}

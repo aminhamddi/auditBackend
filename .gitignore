@@ -69,5 +69,5 @@ DEPLOY.md
 backend.log
 setup_db.py
 antigravity-tracker
-models/*
 .opencode
+models/camembert_classifier/

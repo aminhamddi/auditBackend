@@ -648,6 +648,354 @@ def get_project_ranking(
     return rankings
 
 
+@router.get("/plants/{plant_name}/history")
+def get_plant_history(
+    plant_name: str,
+    months: int = Query(6, ge=1, le=24),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Historique mensuel des scores pour un plant spécifique.
+
+    Args:
+        plant_name: Nom du plant
+        months: Nombre de mois à retourner (défaut 6, max 24)
+
+    Returns:
+        {
+            "plant": "Sousse",
+            "target": 85,
+            "st_target": 95,
+            "months": [
+                {"month": "2026-01", "score": 85.2, "audits": 3},
+                ...
+            ]
+        }
+    """
+    plant = db.query(Plant).filter(Plant.nom == plant_name).first()
+    if not plant:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Plant '{plant_name}' non trouvé",
+        )
+
+    plant_id = plant.id
+    history = []
+
+    for i in range(months):
+        current = datetime.now()
+        month = current.month - i
+        year = current.year
+
+        if month <= 0:
+            month += 12
+            year -= 1
+
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+
+        month_str = f"{year}-{month:02d}"
+
+        result = (
+            db.query(
+                func.avg(Audit.score_global).label("avg_score"),
+                func.count(Audit.id).label("count"),
+            )
+            .filter(
+                Audit.plant_id == plant_id,
+                Audit.statut == "finalized",
+                Audit.date_audit >= start_date,
+                Audit.date_audit < end_date,
+            )
+            .first()
+        )
+
+        history.append(
+            {
+                "month": month_str,
+                "score": round(float(result.avg_score) * 100, 1)
+                if result.avg_score
+                else 0.0,
+                "audits": result.count or 0,
+            }
+        )
+
+    history.reverse()
+
+    return {
+        "plant": plant_name,
+        "target": round(float(plant.target) * 100, 1) if plant.target else 85,
+        "st_target": round(float(plant.st_target) * 100, 1) if plant.st_target else 95,
+        "months": history,
+    }
+
+
+@router.get("/plants/all-history")
+def get_all_plants_history(
+    months: int = Query(6, ge=1, le=24),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Historique mensuel pour tous les plants.
+
+    Args:
+        months: Nombre de mois à retourner (défaut 6)
+
+    Returns:
+        {
+            "plants": [
+                {
+                    "name": "Sousse",
+                    "target": 85,
+                    "st_target": 95,
+                    "months": [...]
+                },
+                ...
+            ]
+        }
+    """
+    plants = db.query(Plant).filter(Plant.actif).order_by(Plant.ordre_affichage).all()
+    plants_data = []
+
+    for plant in plants:
+        plant_id = plant.id
+        history = []
+
+        for i in range(months):
+            current = datetime.now()
+            month = current.month - i
+            year = current.year
+
+            if month <= 0:
+                month += 12
+                year -= 1
+
+            start_date = date(year, month, 1)
+            if month == 12:
+                end_date = date(year + 1, 1, 1)
+            else:
+                end_date = date(year, month + 1, 1)
+
+            month_str = f"{year}-{month:02d}"
+
+            result = (
+                db.query(
+                    func.avg(Audit.score_global).label("avg_score"),
+                    func.count(Audit.id).label("count"),
+                )
+                .filter(
+                    Audit.plant_id == plant_id,
+                    Audit.statut == "finalized",
+                    Audit.date_audit >= start_date,
+                    Audit.date_audit < end_date,
+                )
+                .first()
+            )
+
+            history.append(
+                {
+                    "month": month_str,
+                    "score": round(float(result.avg_score) * 100, 1)
+                    if result.avg_score
+                    else 0.0,
+                    "audits": result.count or 0,
+                }
+            )
+
+        history.reverse()
+
+        plants_data.append(
+            {
+                "name": plant.nom,
+                "target": round(float(plant.target) * 100, 1) if plant.target else 85,
+                "st_target": round(float(plant.st_target) * 100, 1)
+                if plant.st_target
+                else 95,
+                "months": history,
+            }
+        )
+
+    return {"plants": plants_data}
+
+
+@router.get("/projects/all-history")
+def get_all_projects_history(
+    months: int = Query(6, ge=1, le=24),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Historique mensuel pour tous les projets.
+
+    Args:
+        months: Nombre de mois à retourner (défaut 6)
+
+    Returns:
+        {
+            "projects": [
+                {
+                    "id": 1,
+                    "name": "OEM Sup-Ger",
+                    "target": 90,
+                    "months": [...]
+                },
+                ...
+            ]
+        }
+    """
+    projects = (
+        db.query(Project).filter(Project.actif).order_by(Project.ordre_affichage).all()
+    )
+    projects_data = []
+
+    for project in projects:
+        project_id = project.id
+        history = []
+
+        for i in range(months):
+            current = datetime.now()
+            month = current.month - i
+            year = current.year
+
+            if month <= 0:
+                month += 12
+                year -= 1
+
+            start_date = date(year, month, 1)
+            if month == 12:
+                end_date = date(year + 1, 1, 1)
+            else:
+                end_date = date(year, month + 1, 1)
+
+            month_str = f"{year}-{month:02d}"
+
+            result = (
+                db.query(
+                    func.avg(Audit.score_global).label("avg_score"),
+                    func.count(Audit.id).label("count"),
+                )
+                .filter(
+                    Audit.project_id == project_id,
+                    Audit.statut == "finalized",
+                    Audit.date_audit >= start_date,
+                    Audit.date_audit < end_date,
+                )
+                .first()
+            )
+
+            history.append(
+                {
+                    "month": month_str,
+                    "score": round(float(result.avg_score) * 100, 1)
+                    if result.avg_score
+                    else 0.0,
+                    "audits": result.count or 0,
+                }
+            )
+
+        history.reverse()
+
+        projects_data.append(
+            {
+                "id": project.id,
+                "name": project.nom,
+                "target": round(float(project.target_percentage) * 100, 1)
+                if project.target_percentage
+                else 90,
+                "months": history,
+            }
+        )
+
+    return {"projects": projects_data}
+
+
+@router.get("/projects/{project_id}/history")
+def get_project_history(
+    project_id: int,
+    months: int = Query(6, ge=1, le=24),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Historique mensuel pour un projet spécifique.
+
+    Args:
+        project_id: ID du projet
+        months: Nombre de mois à retourner (défaut 6)
+
+    Returns:
+        {
+            "project": "OEM Sup-Ger",
+            "target": 90,
+            "months": [
+                {"month": "2026-01", "score": 90.2, "audits": 2},
+                ...
+            ]
+        }
+    """
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Projet {project_id} non trouvé",
+        )
+
+    project_id = project.id
+    history = []
+
+    for i in range(months):
+        current = datetime.now()
+        month = current.month - i
+        year = current.year
+
+        if month <= 0:
+            month += 12
+            year -= 1
+
+        start_date = date(year, month, 1)
+        if month == 12:
+            end_date = date(year + 1, 1, 1)
+        else:
+            end_date = date(year, month + 1, 1)
+
+        month_str = f"{year}-{month:02d}"
+
+        result = (
+            db.query(
+                func.avg(Audit.score_global).label("avg_score"),
+                func.count(Audit.id).label("count"),
+            )
+            .filter(
+                Audit.project_id == project_id,
+                Audit.statut == "finalized",
+                Audit.date_audit >= start_date,
+                Audit.date_audit < end_date,
+            )
+            .first()
+        )
+
+        history.append(
+            {
+                "month": month_str,
+                "score": round(float(result.avg_score) * 100, 1)
+                if result.avg_score
+                else 0.0,
+                "audits": result.count or 0,
+            }
+        )
+
+    history.reverse()
+
+    return {
+        "project": project.nom,
+        "target": round(float(project.target_percentage) * 100, 1)
+        if project.target_percentage
+        else 90,
+        "months": history,
+    }
+
+
 @router.get("/service-matrix")
 def get_service_matrix(
     db: Session = Depends(get_db),
@@ -1027,3 +1375,225 @@ def get_deviations_by_service(
         "total": total_all,
         "plant": plant or "Tous",
     }
+
+
+@router.get("/services/by-plant/history")
+def get_services_by_plant_history(
+    months: int = Query(6, ge=1, le=24),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Historique mensuel des scores par service pour chaque plant.
+
+    Returns:
+        {
+            "plants": [
+                {
+                    "name": "Sousse",
+                    "services": [
+                        {
+                            "name": "Production",
+                            "months": [{"month": "2026-01", "score": 85.2}, ...]
+                        },
+                        ...
+                    ]
+                },
+                ...
+            ]
+        }
+    """
+    plants = db.query(Plant).filter(Plant.actif).order_by(Plant.ordre_affichage).all()
+    services = db.query(Service).order_by(Service.ordre_affichage).all()
+
+    plants_data = []
+
+    for plant in plants:
+        plant_id = plant.id
+        services_data = []
+
+        for service in services:
+            service_id = service.id
+            months_data = []
+
+            for i in range(months):
+                current = datetime.now()
+                month = current.month - i
+                year = current.year
+
+                if month <= 0:
+                    month += 12
+                    year -= 1
+
+                start_date = date(year, month, 1)
+                if month == 12:
+                    end_date = date(year + 1, 1, 1)
+                else:
+                    end_date = date(year, month + 1, 1)
+
+                month_str = f"{year}-{month:02d}"
+
+                result = (
+                    db.query(
+                        func.sum(Reponse.note * Gravite.poids).label("total_score"),
+                        func.sum(Gravite.poids * 5).label("max_possible"),
+                    )
+                    .join(Audit, Reponse.audit_id == Audit.id)
+                    .join(Question, Reponse.question_id == Question.id)
+                    .join(Gravite, Question.gravite_id == Gravite.id)
+                    .join(
+                        question_services,
+                        Question.id == question_services.c.question_id,
+                    )
+                    .filter(
+                        Audit.plant_id == plant_id,
+                        Audit.statut == "finalized",
+                        Audit.date_audit >= start_date,
+                        Audit.date_audit < end_date,
+                        Reponse.is_na.is_(False),
+                        Reponse.note.isnot(None),
+                        question_services.c.service_id == service_id,
+                    )
+                    .first()
+                )
+
+                score = 0.0
+                if result.total_score is not None and result.max_possible > 0:
+                    score = round(
+                        float(result.total_score) / float(result.max_possible) * 100, 1
+                    )
+
+                months_data.append(
+                    {
+                        "month": month_str,
+                        "score": score,
+                    }
+                )
+
+            months_data.reverse()
+            services_data.append(
+                {
+                    "name": service.nom,
+                    "months": months_data,
+                }
+            )
+
+        plants_data.append(
+            {
+                "name": plant.nom,
+                "services": services_data,
+            }
+        )
+
+    return {"plants": plants_data}
+
+
+@router.get("/services/by-project/history")
+def get_services_by_project_history(
+    months: int = Query(6, ge=1, le=24),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Historique mensuel des scores par service pour chaque projet.
+
+    Returns:
+        {
+            "projects": [
+                {
+                    "name": "OEM Sup-Ger",
+                    "services": [
+                        {
+                            "name": "Production",
+                            "months": [{"month": "2026-01", "score": 85.2}, ...]
+                        },
+                        ...
+                    ]
+                },
+                ...
+            ]
+        }
+    """
+    projects = (
+        db.query(Project).filter(Project.actif).order_by(Project.ordre_affichage).all()
+    )
+    services = db.query(Service).order_by(Service.ordre_affichage).all()
+
+    projects_data = []
+
+    for project in projects:
+        project_id = project.id
+        services_data = []
+
+        for service in services:
+            service_id = service.id
+            months_data = []
+
+            for i in range(months):
+                current = datetime.now()
+                month = current.month - i
+                year = current.year
+
+                if month <= 0:
+                    month += 12
+                    year -= 1
+
+                start_date = date(year, month, 1)
+                if month == 12:
+                    end_date = date(year + 1, 1, 1)
+                else:
+                    end_date = date(year, month + 1, 1)
+
+                month_str = f"{year}-{month:02d}"
+
+                result = (
+                    db.query(
+                        func.sum(Reponse.note * Gravite.poids).label("total_score"),
+                        func.sum(Gravite.poids * 5).label("max_possible"),
+                    )
+                    .join(Audit, Reponse.audit_id == Audit.id)
+                    .join(Question, Reponse.question_id == Question.id)
+                    .join(Gravite, Question.gravite_id == Gravite.id)
+                    .join(
+                        question_services,
+                        Question.id == question_services.c.question_id,
+                    )
+                    .filter(
+                        Audit.project_id == project_id,
+                        Audit.statut == "finalized",
+                        Audit.date_audit >= start_date,
+                        Audit.date_audit < end_date,
+                        Reponse.is_na.is_(False),
+                        Reponse.note.isnot(None),
+                        question_services.c.service_id == service_id,
+                    )
+                    .first()
+                )
+
+                score = 0.0
+                if result.total_score is not None and result.max_possible > 0:
+                    score = round(
+                        float(result.total_score) / float(result.max_possible) * 100, 1
+                    )
+
+                months_data.append(
+                    {
+                        "month": month_str,
+                        "score": score,
+                    }
+                )
+
+            months_data.reverse()
+            services_data.append(
+                {
+                    "name": service.nom,
+                    "months": months_data,
+                }
+            )
+
+        projects_data.append(
+            {
+                "name": project.nom,
+                "services": services_data,
+            }
+        )
+
+    return {"projects": projects_data}

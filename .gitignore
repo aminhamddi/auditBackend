@@ -1,4 +1,11 @@
-# Python
+# =============================================================================
+# OEE Audit Backend - .gitignore
+# =============================================================================
+# Files NOT needed for production deployment
+
+# -----------------------------------------------------------------------------
+# Python - Virtual Environment & Compiled
+# -----------------------------------------------------------------------------
 venv/
 __pycache__/
 *.py[cod]
@@ -21,53 +28,92 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+*.pot
 
-# Environment
+# -----------------------------------------------------------------------------
+# Python - Linting & Testing
+# -----------------------------------------------------------------------------
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# -----------------------------------------------------------------------------
+# Environment Variables
+# -----------------------------------------------------------------------------
 .env
 .env.local
+.env.*.local
 
-# IDE
+# -----------------------------------------------------------------------------
+# IDE & Editor
+# -----------------------------------------------------------------------------
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
+.DS_Store
 
+# -----------------------------------------------------------------------------
 # Database
+# -----------------------------------------------------------------------------
 *.db
 *.sqlite3
 
-# Tests
-.pytest_cache/
-.coverage
-htmlcov/
-
-# OS
-.DS_Store
+# -----------------------------------------------------------------------------
+# OS Files
+# -----------------------------------------------------------------------------
 Thumbs.db
+nul
 
-#custom
+# -----------------------------------------------------------------------------
+# Development Files (NOT needed in production)
+# -----------------------------------------------------------------------------
+# Tests
+tests/
 
-seed_data.py
-check_db_tables.py
-001_add_reponses_table.sql
+# Documentation
+docs/
+README.md
+DEPLOY.md
+
+# Diagrams
+diagrams/
+
+# Scripts (training/development)
+scripts/
+migrate_*.py
+create_database.py
+create_tables.py
+seed_from_excel.py
+setup_db.py
+seed_audits.py
+
+# Training Data
+data/
+models/camembert_classifier/
+
+# Development Requirements
+requirements.dev.txt
+runtime.txt
+
+# Logs
+*.log
+server.log
+backend.log
+
+# Deployment Scripts (keep deploy.bat only)
+# setup_production.py - KEEP THIS ONE
+
+# Runtime Generated
+uploads/
+
+# Misc
 AGENTS.md
 PROJECT_BRIEFING_OPUS.md
-app/routers/audits.py.backup
-diagrams/
-nul
-seed_audits.py
-seed_from_excel.py
-server.log
 amine.md
-create_database.py
-docs/
-uploads/
-skills/
-
-DEPLOY.md
-backend.log
-setup_db.py
 antigravity-tracker
 .opencode
-models/camembert_classifier/
+skills/
